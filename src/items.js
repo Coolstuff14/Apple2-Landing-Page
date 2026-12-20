@@ -30,6 +30,7 @@ export const ITEM_DEFS = {
   chair:       { label: 'Chair', mode: 'hover', text: 'The desk chair, pushed out of the way.' },
   outside:     { label: 'Outside', mode: 'hover', text: 'Trees in the last light of the afternoon.' },
   speakers:    { label: 'PC speakers', mode: 'instant', verb: 'Click to mute or unmute' },
+  printer:     { label: 'Dot matrix printer', mode: 'hover', text: 'Nine pins and a ribbon, on the parallel port.' },      // the printer feature replaces this when it is running
   // ---- act on click
   blinds:      { label: 'Blinds', mode: 'instant', verb: 'Click to open or close' },
   window:      { label: 'Window', mode: 'instant', verb: 'Click to change the time of day' },

@@ -1,0 +1,242 @@
+{
+ "atlases": {
+  "A": {
+   "layers": {
+    "sun": {
+     "file": "lm/A_sun.webp",
+     "range": 1.4869790077209473,
+     "size": 2048,
+     "light": "sun"
+    },
+    "sky": {
+     "file": "lm/A_sky.webp",
+     "range": 0.41037794947624207,
+     "size": 1024,
+     "light": "sky"
+    },
+    "poollight": {
+     "file": "lm/A_poollight.webp",
+     "range": 0.6637403964996338,
+     "size": 1024,
+     "light": "poollight"
+    },
+    "porch": {
+     "file": "lm/A_porch.webp",
+     "range": 5.680799961090088,
+     "size": 1024,
+     "light": "porch"
+    },
+    "string": {
+     "file": "lm/A_string.webp",
+     "range": 1.864564299583435,
+     "size": 1024,
+     "light": "string"
+    },
+    "house": {
+     "file": "lm/A_house.webp",
+     "range": 3.375991106033325,
+     "size": 1024,
+     "light": "house"
+    }
+   },
+   "coverage": 0.4486508369445801,
+   "chroma": {
+    "file": "lm/A_chroma.webp",
+    "tile": 512,
+    "cols": 4,
+    "rows": 2,
+    "order": [
+     "sun",
+     "sky",
+     "poollight",
+     "porch",
+     "string",
+     "house"
+    ]
+   }
+  },
+  "B": {
+   "layers": {
+    "sun": {
+     "file": "lm/B_sun.webp",
+     "range": 1.651708722114563,
+     "size": 2048,
+     "light": "sun"
+    },
+    "sky": {
+     "file": "lm/B_sky.webp",
+     "range": 0.3736496865749359,
+     "size": 1024,
+     "light": "sky"
+    },
+    "poollight": {
+     "file": "lm/B_poollight.webp",
+     "range": 2.1924080848693848,
+     "size": 1024,
+     "light": "poollight"
+    },
+    "porch": {
+     "file": "lm/B_porch.webp",
+     "range": 32.0,
+     "size": 1024,
+     "light": "porch"
+    },
+    "string": {
+     "file": "lm/B_string.webp",
+     "range": 1.3432420492172241,
+     "size": 1024,
+     "light": "string"
+    },
+    "house": {
+     "file": "lm/B_house.webp",
+     "range": 3.5077998638153076,
+     "size": 1024,
+     "light": "house"
+    }
+   },
+   "coverage": 0.3992190361022949,
+   "chroma": {
+    "file": "lm/B_chroma.webp",
+    "tile": 512,
+    "cols": 4,
+    "rows": 2,
+    "order": [
+     "sun",
+     "sky",
+     "poollight",
+     "porch",
+     "string",
+     "house"
+    ]
+   }
+  },
+  "E": {
+   "layers": {
+    "sun": {
+     "file": "lm/E_sun.webp",
+     "range": 1.4323519468307495,
+     "size": 2048,
+     "light": "sun"
+    },
+    "sky": {
+     "file": "lm/E_sky.webp",
+     "range": 0.35513773560523987,
+     "size": 1024,
+     "light": "sky"
+    },
+    "poollight": {
+     "file": "lm/E_poollight.webp",
+     "range": 3.186302423477173,
+     "size": 1024,
+     "light": "poollight"
+    },
+    "porch": {
+     "file": "lm/E_porch.webp",
+     "range": 0.04222659766674042,
+     "size": 1024,
+     "light": "porch"
+    },
+    "string": {
+     "file": "lm/E_string.webp",
+     "range": 0.06658854335546494,
+     "size": 1024,
+     "light": "string"
+    },
+    "house": {
+     "file": "lm/E_house.webp",
+     "range": 0.1739273965358734,
+     "size": 1024,
+     "light": "house"
+    }
+   },
+   "coverage": 0.685431718826294,
+   "chroma": {
+    "file": "lm/E_chroma.webp",
+    "tile": 512,
+    "cols": 4,
+    "rows": 2,
+    "order": [
+     "sun",
+     "sky",
+     "poollight",
+     "porch",
+     "string",
+     "house"
+    ]
+   }
+  }
+ },
+ "env": {
+  "sun": {
+   "files": [
+    "env/sun_0.webp",
+    "env/sun_1.webp",
+    "env/sun_2.webp"
+   ],
+   "range": 1.306640625
+  },
+  "sky": {
+   "files": [
+    "env/sky_0.webp",
+    "env/sky_1.webp",
+    "env/sky_2.webp"
+   ],
+   "range": 1.0009765625
+  },
+  "poollight": {
+   "files": [
+    "env/poollight_0.webp",
+    "env/poollight_1.webp",
+    "env/poollight_2.webp"
+   ],
+   "range": 2.8370375633239746
+  },
+  "porch": {
+   "files": [
+    "env/porch_0.webp",
+    "env/porch_1.webp",
+    "env/porch_2.webp"
+   ],
+   "range": 4.7176289558410645
+  },
+  "string": {
+   "files": [
+    "env/string_0.webp",
+    "env/string_1.webp",
+    "env/string_2.webp"
+   ],
+   "range": 0.544502317905426
+  },
+  "house": {
+   "files": [
+    "env/house_0.webp",
+    "env/house_1.webp",
+    "env/house_2.webp"
+   ],
+   "range": 1.1435546875
+  }
+ },
+ "layers": [
+  "sun",
+  "sky",
+  "poollight",
+  "porch",
+  "string",
+  "house"
+ ],
+ "lights": {
+  "sun": "sun",
+  "sky": "sky",
+  "poollight": "poollight",
+  "porch": "porch",
+  "string": "string",
+  "house": "house"
+ },
+ "env_levels": [
+  1024,
+  256,
+  64
+ ],
+ "encoding": "yc",
+ "env_encoding": "cbrt"
+}

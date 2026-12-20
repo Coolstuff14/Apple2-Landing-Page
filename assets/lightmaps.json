@@ -4,54 +4,54 @@
    "layers": {
     "sun": {
      "file": "lm/A_sun.webp",
-     "range": 2.223576784133911,
+     "range": 2.242032051086426,
      "size": 2048,
      "light": "sun"
     },
     "sky": {
      "file": "lm/A_sky.webp",
-     "range": 0.9719409942626953,
+     "range": 0.9694885015487671,
      "size": 1024,
      "light": "sky"
     },
     "lamp": {
      "file": "lm/A_lamp.webp",
-     "range": 1.4006985425949097,
+     "range": 1.537785291671753,
      "size": 1024,
      "light": "lamp"
     },
     "lava": {
      "file": "lm/A_lava.webp",
-     "range": 6.788839340209961,
+     "range": 6.875664710998535,
      "size": 1024,
      "light": "lava"
     },
     "crt": {
      "file": "lm/A_crt.webp",
-     "range": 1.3208345174789429,
+     "range": 1.6197829246520996,
      "size": 1024,
      "light": "crt"
     },
     "sun_open": {
      "file": "lm/A_sun_open.webp",
-     "range": 2.399869680404663,
+     "range": 2.40799880027771,
      "size": 2048,
      "light": "sun"
     },
     "sky_open": {
      "file": "lm/A_sky_open.webp",
-     "range": 0.97194904088974,
+     "range": 0.9694821834564209,
      "size": 1024,
      "light": "sky"
     },
     "tank": {
      "file": "lm/A_tank.webp",
-     "range": 0.7100593447685242,
+     "range": 0.7613734602928162,
      "size": 1024,
      "light": "tank"
     }
    },
-   "coverage": 0.6070370674133301,
+   "coverage": 0.62497878074646,
    "chroma": {
     "file": "lm/A_chroma.webp",
     "tile": 512,
@@ -73,13 +73,13 @@
    "layers": {
     "sun": {
      "file": "lm/B_sun.webp",
-     "range": 2.2479045391082764,
+     "range": 2.249885082244873,
      "size": 2048,
      "light": "sun"
     },
     "sky": {
      "file": "lm/B_sky.webp",
-     "range": 0.23963172733783722,
+     "range": 0.24195267260074615,
      "size": 1024,
      "light": "sky"
     },
@@ -91,36 +91,36 @@
     },
     "lava": {
      "file": "lm/B_lava.webp",
-     "range": 30.795604705810547,
+     "range": 30.78664207458496,
      "size": 1024,
      "light": "lava"
     },
     "crt": {
      "file": "lm/B_crt.webp",
-     "range": 2.172056198120117,
+     "range": 2.1764583587646484,
      "size": 1024,
      "light": "crt"
     },
     "sun_open": {
      "file": "lm/B_sun_open.webp",
-     "range": 2.9883711338043213,
+     "range": 2.9898879528045654,
      "size": 2048,
      "light": "sun"
     },
     "sky_open": {
      "file": "lm/B_sky_open.webp",
-     "range": 0.42916613817214966,
+     "range": 0.42847517132759094,
      "size": 1024,
      "light": "sky"
     },
     "tank": {
      "file": "lm/B_tank.webp",
-     "range": 0.024549810215830803,
+     "range": 0.024843869730830193,
      "size": 1024,
      "light": "tank"
     }
    },
-   "coverage": 0.48488879203796387,
+   "coverage": 0.5179829597473145,
    "chroma": {
     "file": "lm/B_chroma.webp",
     "tile": 512,
@@ -142,37 +142,37 @@
    "layers": {
     "sun": {
      "file": "lm/C_sun.webp",
-     "range": 2.249840259552002,
+     "range": 2.2497847080230713,
      "size": 2048,
      "light": "sun"
     },
     "sky": {
      "file": "lm/C_sky.webp",
-     "range": 0.8458506464958191,
+     "range": 0.8458561301231384,
      "size": 1024,
      "light": "sky"
     },
     "lamp": {
      "file": "lm/C_lamp.webp",
-     "range": 0.8312408924102783,
+     "range": 0.8332409858703613,
      "size": 1024,
      "light": "lamp"
     },
     "lava": {
      "file": "lm/C_lava.webp",
-     "range": 0.016242992132902145,
+     "range": 0.015235206112265587,
      "size": 1024,
      "light": "lava"
     },
     "crt": {
      "file": "lm/C_crt.webp",
-     "range": 0.1688661426305771,
+     "range": 0.16837063431739807,
      "size": 1024,
      "light": "crt"
     },
     "tank": {
      "file": "lm/C_tank.webp",
-     "range": 0.005432208068668842,
+     "range": 0.005254785530269146,
      "size": 1024,
      "light": "tank"
     }
@@ -203,31 +203,31 @@
     },
     "sky_open": {
      "file": "lm/D_sky_open.webp",
-     "range": 0.9153764843940735,
+     "range": 0.9151455163955688,
      "size": 512,
      "light": "sky"
     },
     "lamp": {
      "file": "lm/D_lamp.webp",
-     "range": 0.12437312304973602,
+     "range": 0.11853870004415512,
      "size": 512,
      "light": "lamp"
     },
     "lava": {
      "file": "lm/D_lava.webp",
-     "range": 0.016045181080698967,
+     "range": 0.015060109086334705,
      "size": 512,
      "light": "lava"
     },
     "crt": {
      "file": "lm/D_crt.webp",
-     "range": 0.0972864106297493,
+     "range": 0.09759672731161118,
      "size": 512,
      "light": "crt"
     },
     "tank": {
      "file": "lm/D_tank.webp",
-     "range": 0.005600474309176207,
+     "range": 0.0054763550870120525,
      "size": 512,
      "light": "tank"
     }
@@ -252,49 +252,49 @@
    "layers": {
     "sun": {
      "file": "lm/E_sun.webp",
-     "range": 0.9630652070045471,
+     "range": 0.9629167914390564,
      "size": 1024,
      "light": "sun"
     },
     "sky": {
      "file": "lm/E_sky.webp",
-     "range": 0.22609840333461761,
+     "range": 0.22583678364753723,
      "size": 512,
      "light": "sky"
     },
     "lamp": {
      "file": "lm/E_lamp.webp",
-     "range": 1.1485683917999268,
+     "range": 1.14613938331604,
      "size": 512,
      "light": "lamp"
     },
     "lava": {
      "file": "lm/E_lava.webp",
-     "range": 0.08063695579767227,
+     "range": 0.07984942942857742,
      "size": 512,
      "light": "lava"
     },
     "crt": {
      "file": "lm/E_crt.webp",
-     "range": 0.2063634842634201,
+     "range": 0.20563846826553345,
      "size": 512,
      "light": "crt"
     },
     "sun_open": {
      "file": "lm/E_sun_open.webp",
-     "range": 1.5557565689086914,
+     "range": 1.5552678108215332,
      "size": 1024,
      "light": "sun"
     },
     "sky_open": {
      "file": "lm/E_sky_open.webp",
-     "range": 0.3293690085411072,
+     "range": 0.3279467225074768,
      "size": 512,
      "light": "sky"
     },
     "tank": {
      "file": "lm/E_tank.webp",
-     "range": 0.030420677736401558,
+     "range": 0.03017941489815712,
      "size": 512,
      "light": "tank"
     }
@@ -321,49 +321,49 @@
    "layers": {
     "sun": {
      "file": "lm/F_sun.webp",
-     "range": 0.0574980191886425,
+     "range": 0.05652362108230591,
      "size": 1024,
      "light": "sun"
     },
     "sky": {
      "file": "lm/F_sky.webp",
-     "range": 0.14177221059799194,
+     "range": 0.14144156873226166,
      "size": 512,
      "light": "sky"
     },
     "lamp": {
      "file": "lm/F_lamp.webp",
-     "range": 1.1471467018127441,
+     "range": 1.145995020866394,
      "size": 512,
      "light": "lamp"
     },
     "lava": {
      "file": "lm/F_lava.webp",
-     "range": 0.08141639083623886,
+     "range": 0.08060771971940994,
      "size": 512,
      "light": "lava"
     },
     "crt": {
      "file": "lm/F_crt.webp",
-     "range": 0.2058081179857254,
+     "range": 0.20507903397083282,
      "size": 512,
      "light": "crt"
     },
     "sun_open": {
      "file": "lm/F_sun_open.webp",
-     "range": 0.18229350447654724,
+     "range": 0.18098808825016022,
      "size": 1024,
      "light": "sun"
     },
     "sky_open": {
      "file": "lm/F_sky_open.webp",
-     "range": 0.2057184875011444,
+     "range": 0.20390568673610687,
      "size": 512,
      "light": "sky"
     },
     "tank": {
      "file": "lm/F_tank.webp",
-     "range": 0.0299594234675169,
+     "range": 0.02973839081823826,
      "size": 512,
      "light": "tank"
     }
@@ -390,49 +390,49 @@
    "layers": {
     "sun": {
      "file": "lm/G_sun.webp",
-     "range": 2.504974365234375,
+     "range": 2.5032856464385986,
      "size": 1024,
      "light": "sun"
     },
     "sky": {
      "file": "lm/G_sky.webp",
-     "range": 0.47002553939819336,
+     "range": 0.4700256288051605,
      "size": 512,
      "light": "sky"
     },
     "lamp": {
      "file": "lm/G_lamp.webp",
-     "range": 1.6318440437316895,
+     "range": 1.6291958093643188,
      "size": 512,
      "light": "lamp"
     },
     "lava": {
      "file": "lm/G_lava.webp",
-     "range": 0.011872983537614346,
+     "range": 0.011198950931429863,
      "size": 512,
      "light": "lava"
     },
     "crt": {
      "file": "lm/G_crt.webp",
-     "range": 0.23944836854934692,
+     "range": 0.23919148743152618,
      "size": 512,
      "light": "crt"
     },
     "sun_open": {
      "file": "lm/G_sun_open.webp",
-     "range": 2.829763889312744,
+     "range": 2.828942060470581,
      "size": 1024,
      "light": "sun"
     },
     "sky_open": {
      "file": "lm/G_sky_open.webp",
-     "range": 0.48622602224349976,
+     "range": 0.48599541187286377,
      "size": 512,
      "light": "sky"
     },
     "tank": {
      "file": "lm/G_tank.webp",
-     "range": 0.006152482703328133,
+     "range": 0.005863195285201073,
      "size": 512,
      "light": "tank"
     }
@@ -459,56 +459,125 @@
    "layers": {
     "sun": {
      "file": "lm/H_sun.webp",
-     "range": 0.014056088402867317,
+     "range": 0.012972608208656311,
      "size": 2048,
      "light": "sun"
     },
     "sky": {
      "file": "lm/H_sky.webp",
-     "range": 0.03301448002457619,
+     "range": 0.031922731548547745,
      "size": 1024,
      "light": "sky"
     },
     "lamp": {
      "file": "lm/H_lamp.webp",
-     "range": 0.09652674198150635,
+     "range": 0.09467674046754837,
      "size": 1024,
      "light": "lamp"
     },
     "lava": {
      "file": "lm/H_lava.webp",
-     "range": 0.04966789111495018,
+     "range": 0.04741746932268143,
      "size": 1024,
      "light": "lava"
     },
     "crt": {
      "file": "lm/H_crt.webp",
-     "range": 0.03686113655567169,
+     "range": 0.036037687212228775,
      "size": 1024,
      "light": "crt"
     },
     "sun_open": {
      "file": "lm/H_sun_open.webp",
-     "range": 0.011277140118181705,
+     "range": 0.010335829108953476,
      "size": 2048,
      "light": "sun"
     },
     "sky_open": {
      "file": "lm/H_sky_open.webp",
-     "range": 0.07321799546480179,
+     "range": 0.07231903076171875,
      "size": 1024,
      "light": "sky"
     },
     "tank": {
      "file": "lm/H_tank.webp",
-     "range": 3.4308700561523438,
+     "range": 3.429912805557251,
      "size": 1024,
      "light": "tank"
     }
    },
-   "coverage": 0.568922758102417,
+   "coverage": 0.6818628311157227,
    "chroma": {
     "file": "lm/H_chroma.webp",
+    "tile": 512,
+    "cols": 4,
+    "rows": 2,
+    "order": [
+     "sun",
+     "sky",
+     "lamp",
+     "lava",
+     "crt",
+     "sun_open",
+     "sky_open",
+     "tank"
+    ]
+   }
+  },
+  "I": {
+   "layers": {
+    "sun": {
+     "file": "lm/I_sun.webp",
+     "range": 0.03511132299900055,
+     "size": 2048,
+     "light": "sun"
+    },
+    "sky": {
+     "file": "lm/I_sky.webp",
+     "range": 1.0003560781478882,
+     "size": 1024,
+     "light": "sky"
+    },
+    "lamp": {
+     "file": "lm/I_lamp.webp",
+     "range": 0.20478667318820953,
+     "size": 1024,
+     "light": "lamp"
+    },
+    "lava": {
+     "file": "lm/I_lava.webp",
+     "range": 0.053531136363744736,
+     "size": 1024,
+     "light": "lava"
+    },
+    "crt": {
+     "file": "lm/I_crt.webp",
+     "range": 0.06745895743370056,
+     "size": 1024,
+     "light": "crt"
+    },
+    "sun_open": {
+     "file": "lm/I_sun_open.webp",
+     "range": 0.04295142740011215,
+     "size": 2048,
+     "light": "sun"
+    },
+    "sky_open": {
+     "file": "lm/I_sky_open.webp",
+     "range": 1.000340461730957,
+     "size": 1024,
+     "light": "sky"
+    },
+    "tank": {
+     "file": "lm/I_tank.webp",
+     "range": 0.11129496246576309,
+     "size": 1024,
+     "light": "tank"
+    }
+   },
+   "coverage": 0.6097962856292725,
+   "chroma": {
+    "file": "lm/I_chroma.webp",
     "tile": 512,
     "cols": 4,
     "rows": 2,
@@ -532,7 +601,7 @@
     "env/sun_1.webp",
     "env/sun_2.webp"
    ],
-   "range": 1.4342900514602661
+   "range": 1.4341508150100708
   },
   "sky": {
    "files": [
@@ -540,7 +609,7 @@
     "env/sky_1.webp",
     "env/sky_2.webp"
    ],
-   "range": 3.90234375
+   "range": 3.9026222229003906
   },
   "lamp": {
    "files": [
@@ -556,7 +625,7 @@
     "env/lava_1.webp",
     "env/lava_2.webp"
    ],
-   "range": 0.4667259156703949
+   "range": 0.44513797760009766
   },
   "crt": {
    "files": [
@@ -564,7 +633,7 @@
     "env/crt_1.webp",
     "env/crt_2.webp"
    ],
-   "range": 1.7032642364501953
+   "range": 1.873046875
   },
   "sun_open": {
    "files": [
@@ -572,7 +641,7 @@
     "env/sun_open_1.webp",
     "env/sun_open_2.webp"
    ],
-   "range": 2.181640625
+   "range": 2.1819190979003906
   },
   "sky_open": {
    "files": [
@@ -588,7 +657,7 @@
     "env/tank_1.webp",
     "env/tank_2.webp"
    ],
-   "range": 0.6392297744750977
+   "range": 0.6392993927001953
   }
  },
  "layers": [

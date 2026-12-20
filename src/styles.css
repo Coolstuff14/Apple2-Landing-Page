@@ -21,8 +21,10 @@ body.swimming #title, body.swimming #btn-reset { opacity: 0; pointer-events: non
 
 #title { position: fixed; left: 20px; top: 16px; z-index: 5; pointer-events: none; text-shadow: 0 1px 6px rgba(0,0,0,.8); transition: opacity .5s; }
 #title h1 { margin: 0; font: 400 26px/1 Georgia, "Times New Roman", serif; letter-spacing: .14em; text-transform: uppercase; color: #f3e6cf; }
-#title p { margin: 6px 0 0; font-size: 12px; color: #d9c8a8; opacity: .85; }
+#title p { margin: 0; font-size: 12px; color: #d9c8a8; opacity: .85; }
+#title.used { opacity: 0; transition: opacity 2.5s 1.5s; }
 body.focus #title { opacity: 0; }
+body.extmode #title, body.extmode #btn-reset { opacity: 0; pointer-events: none; }
 
 #btn-reset, #btn-back, #btn-clear { font: inherit; color: var(--ink); background: var(--ui); padding: 4px 9px; min-height: 24px; cursor: pointer;
   border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf; }
@@ -55,7 +57,8 @@ body.writing #gl { cursor: crosshair; }
 #loader { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #050403; transition: opacity .9s ease; }
 #loader.done { opacity: 0; pointer-events: none; }
 #loader .box { width: min(320px, 80vw); text-align: center; }
-#loader .name { font: 400 22px/1 Georgia, serif; letter-spacing: .2em; text-transform: uppercase; color: #f3e6cf; margin-bottom: 18px; }
+#loader .name { font: 400 22px/1 Georgia, serif; letter-spacing: .2em; text-transform: uppercase; color: #f3e6cf; margin-bottom: 8px; }
+#loader .sub { font-size: 12px; letter-spacing: .08em; color: #b9a88a; margin-bottom: 16px; }
 #loader .bar { height: 14px; padding: 2px; background: #000; border: 2px solid; border-color: #404040 #fff #fff #404040; }
 #loader .bar i { display: block; height: 100%; width: 0%; background: repeating-linear-gradient(90deg, var(--amber) 0 8px, transparent 8px 10px); }
 #loader .msg { margin-top: 10px; color: #b9a88a; min-height: 1.3em; }

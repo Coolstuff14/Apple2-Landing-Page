@@ -2,7 +2,7 @@
 // localStorage (best effort; everything keeps working if storage throws).
 // All sample contents are flavour text or clearly marked placeholders.
 
-import { store } from './dom.js';
+import { store, emitter } from './dom.js';
 
 const KEY = 'summit98.files.v1';
 const SAVE_DIR = ['C:', 'My Documents'];
@@ -64,6 +64,7 @@ function buildTree() {
 export function createFS() {
   const drives = buildTree();
   const saved = store.get(KEY, {});
+  const events = emitter();
 
   const find = (list, name) => list.find(n => n.name.toLowerCase() === String(name).toLowerCase());
 
@@ -98,16 +99,22 @@ export function createFS() {
     },
     /**
      * Put a disk in a removable drive, or take it out (disk = null).
-     * disk: { label, files: [{ name, content? , picture?, track? }] }
+     * disk: { label, files: [{ name, content? , picture?, track?, run?, args? }] }
+     * A file with `run` is a program: opening it starts that desktop program with `args` (a game on its floppy).
      */
     mount(drive, disk) {
       const d = find(drives, drive);
       if (!d || !['floppy', 'cdrom'].includes(d.kind)) return false;
-      if (!disk) { d.label = d.kind === 'floppy' ? '3½ Floppy (A:)' : 'CD-ROM (D:)'; d.children = []; return true; }
-      d.label = `${disk.label} (${d.name})`;
-      d.children = (disk.files || []).map(f => ({ name: f.name, type: 'file', content: f.content, picture: f.picture, track: f.track }));
+      if (!disk) { d.label = d.kind === 'floppy' ? '3½ Floppy (A:)' : 'CD-ROM (D:)'; d.children = []; }
+      else {
+        d.label = `${disk.label} (${d.name})`;
+        d.children = (disk.files || []).map(f => ({ name: f.name, type: 'file', content: f.content, picture: f.picture, track: f.track, run: f.run, args: f.args }));
+      }
+      events.emit('mount', d.name, disk || null);
       return true;
     },
+    /** on('mount', (drive, disk | null) => ...) -> unsubscribe: a removable drive was filled or emptied */
+    on: (evt, cb) => events.on(evt, cb),
     pathString(path) {
       if (!path.length) return 'My Computer';
       return path[0] + '\\' + path.slice(1).join('\\');

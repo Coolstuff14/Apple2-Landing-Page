@@ -349,18 +349,121 @@ export async function runSelfTest({ os, mount, getAudio, calls, hostSet, out }) 
       check('closeAll() closes every window', screen.querySelectorAll('.os-win').length === 0);
     }
 
-    // 12. Game: runs, pauses on blur, loop stops when minimized
+    // 12. Games: each runs from its floppy in the game host (gamecore.js draws everything, score flow included, in the canvas)
     {
-      os.open('game');
+      const G = await import('./games/index.js');
+      const host = () => winOf('gamehost');
+      const gh = () => host()?.querySelector('.os-gh') || null;
+      const phase = () => gh()?.dataset.phase || 'none';
+      const until = async (fn, ms) => { for (let t = 0; t < ms; t += 50) { if (fn()) return true; await sleep(50); } return !!fn(); };
+      const press = async (k, target = gh()) => { key(target, k); target.dispatchEvent(new KeyboardEvent('keyup', { key: k, bubbles: true })); await sleep(40); };
+      const text = () => screen.textContent;
+
+      check('games are not installed: no desktop icon', !screen.querySelector('.os-desk-icon[data-app="game"], .os-desk-icon[data-app="gamehost"]'));
+      os.mountDisk('A:', null);
+      os.open('gamehost');
       await sleep(60);
-      const gw = winOf('game');
-      const body = gw.querySelector('.os-game');
-      key(body, ' ');
-      await sleep(300);
-      check('game starts on Space', body.dataset.state === 'playing', body.dataset.state);
+      check('no disk in A: -> "no game disk" message, no game window', !host() && /no game disk in drive A:/.test(text()), text().slice(-120));
+      os.closeAll();
+      os.mountDisk('A:', G.gameDisk('icefall'));
+      os.open('game');                                  // the old Powder Day id
+      await sleep(60);
+      check('a game whose disk is not in the drive asks for it', !host() && /insert the POWDER DAY disk/.test(text()));
+      os.closeAll();
+
+      for (const g of G.GAMES) {
+        os.mountDisk('A:', G.gameDisk(g.id));
+        os.open('gamehost', { game: g.id, seed: 7 });
+        await sleep(120);
+        const w = host(), bad = [];
+        if (!w) { check(`${g.title}: opens from its disk`, false, 'no window'); continue; }
+        const b = w.querySelector('.os-win-body'), r = rect(w), cv = w.querySelector('canvas');
+        if (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1) bad.push(`body ${b.scrollWidth}x${b.scrollHeight} > ${b.clientWidth}x${b.clientHeight}`);
+        if (r.x < 0 || r.y < 0 || r.x + r.w > 640 || r.y + r.h > 452) bad.push(`offscreen ${JSON.stringify(r)}`);
+        if (!cv || cv.width !== g.w * 3 || cv.height !== g.h * 3) bad.push('canvas ' + (cv ? cv.width + 'x' + cv.height : 'missing'));
+        if (w.querySelector('.os-title-text').textContent !== g.title) bad.push('title ' + w.querySelector('.os-title-text').textContent);
+        if (phase() !== 'title') bad.push('phase ' + phase());
+        const px = cv.getContext('2d').getImageData(cv.width / 2, 40, cv.width / 4, 60).data;      // the title card is painted
+        let lit = 0; for (let i = 0; i < px.length; i += 4) if (px[i] > 200 && px[i + 1] > 180) lit++;
+        if (lit < 50) bad.push('title card not drawn');
+        await press('Enter');
+        if (!(await until(() => phase() === 'playing', 600))) bad.push('Enter did not start it: ' + phase());
+        await sleep(250);
+        if (phase() !== 'playing') bad.push('stopped by itself: ' + phase());
+        check(`${g.title}: opens from its disk, fits the screen, starts on Enter`, bad.length === 0, bad.join('; '));
+        os.closeAll();
+        await sleep(30);
+      }
+
+      // pointer-only play in the two games with their own tap targets (Long Haul's hold-to-steer is checked below)
+      for (const [id, x, y, what] of [['icefall', 276, 177, 'a tap on DROP drops the block'], ['crevasse', 160, 118, 'a tap probes the snow (the first probe is always safe)']]) {
+        os.mountDisk('A:', G.gameDisk(id));
+        os.open('gamehost', { game: id, seed: 7 });
+        await sleep(120);
+        const cv = gh().querySelector('canvas'), o = logicalOf(cv), k = cv.clientWidth / 320;      // game pixels -> screen pixels
+        await tap(o.x + 160 * k, o.y + 60 * k, { pointerType: 'touch' });                           // the title card: a tap starts
+        const started = await until(() => phase() === 'playing', 600);
+        await sleep(120);
+        await tap(o.x + x * k, o.y + y * k, { pointerType: 'touch' });
+        const scored = await until(() => Number(gh().dataset.score) > 0, 1200);
+        check(`${G.gameById(id).title}: touch only: ${what}`, started && scored, `${phase()} score ${gh().dataset.score}`);
+        os.closeAll();
+        await sleep(30);
+      }
+
+      // My Computer: the program file on the floppy starts the game
+      os.mountDisk('A:', G.gameDisk('longhaul'));
+      os.open('explorer', { path: ['A:'] });
+      await sleep(60);
+      const ew = winOf('explorer');
+      const exe = [...ew.querySelectorAll('.os-exp-item')].find(i => /LONGHAUL\.EXE/.test(i.textContent.replace(/\s/g, '')));
+      check('drive A: lists the game program', !!exe && /LONG HAUL \(A:\)/.test(ew.querySelector('.os-title-text').textContent));
+      if (exe) { const c = centre(exe); await dbl(c.x, c.y); await sleep(520); }
+      check('double-clicking the program file starts the game', !!host() && host().querySelector('.os-title-text').textContent === 'Long Haul' && phase() === 'title', phase());
+      os.closeAll();
+      await sleep(30);
+
+      // a whole run of Long Haul with synthetic keys: a point, game over, three initials, the table
+      const scores = await import('./scores.js');
+      scores.localOnly(true);
+      let keep = null, keepName = null;
+      try { keep = localStorage.getItem('summit98.scores.v1'); keepName = localStorage.getItem('summit98.scores.name'); } catch { /* storage unavailable */ }
+      scores.clearLocal('longhaul');
+      os.open('gamehost', { game: 'longhaul', seed: 7 });
+      await sleep(120);
+      await press('Enter');
+      check('Long Haul scores a point (the first crate is dead ahead)', await until(() => Number(gh().dataset.score) >= 10, 3000), `score ${gh().dataset.score}`);
       os.open('about');
-      await sleep(60);
-      check('game pauses when its window loses focus', body.dataset.state === 'paused', body.dataset.state);
+      await sleep(80);
+      check('the game pauses when its window loses focus', phase() === 'paused', phase());
+      winOf('about')?.querySelector('.os-tb-close').click();
+      await sleep(450);
+      await press('Enter');
+      check('Enter resumes', phase() === 'playing', phase());
+      await press('ArrowUp');                           // up and through the fence
+      check('game over at the fence', await until(() => phase() === 'over', 6000), phase());
+      check('a top-10 score asks for three initials', await until(() => phase() === 'entry', 5000), phase());
+      await sleep(420);
+      for (const k of ['t', 's', 't']) await press(k);
+      await press('Enter');
+      check('then shows the score table', await until(() => phase() === 'table', 1000), phase());
+      const top = await scores.top('longhaul');
+      check('the score is on the table under those initials', top.length === 1 && top[0].name === 'TST' && top[0].score === Number(gh().dataset.score) && top[0].score >= 10, JSON.stringify(top));
+      await sleep(420);
+      { const cv = gh().querySelector('canvas'), o = logicalOf(cv); await tap(o.x + 240, o.y + 200, { pointerType: 'touch' }); }
+      check('a touch tap on the table starts the next run', await until(() => phase() === 'playing', 600), phase());
+      { const cv = gh().querySelector('canvas'), o = logicalOf(cv);
+        fire('pointerdown', o.x + 240, o.y + 20);         // hold the pointer above the engine: it turns up (pointer control)
+        const over = await until(() => phase() === 'over', 6000);      // straight on it would have coupled the crate first (10 points)
+        check('pointer steering: the engine turns up and reaches the fence', over && Number(gh().dataset.score) === 0, `${phase()} score ${gh().dataset.score}`);
+        fire('pointerup', o.x + 240, o.y + 20); }
+      os.mountDisk('A:', null);
+      await sleep(40);
+      check('taking the disk out closes the game', !host());
+      try {
+        if (keep == null) localStorage.removeItem('summit98.scores.v1'); else localStorage.setItem('summit98.scores.v1', keep);
+        if (keepName == null) localStorage.removeItem('summit98.scores.name'); else localStorage.setItem('summit98.scores.name', keepName);
+      } catch { /* storage unavailable */ }
       os.closeAll();
       await sleep(20);
     }
@@ -439,10 +542,12 @@ export async function runSelfTest({ os, mount, getAudio, calls, hostSet, out }) 
     // 16. every app opens without overflowing its window
     {
       const bad = [];
+      const { gameDisk } = await import('./games/index.js');
+      os.mountDisk('A:', gameDisk('powderday'));          // the game host (and the old "game" id) only open with a game disk in the drive
       for (const id of os.apps) {
         os.open(id);
         await sleep(50);
-        const w = winOf(id);
+        const w = winOf(id) || (id === 'game' ? winOf('gamehost') : null);
         if (!w) { bad.push(id + ':missing'); continue; }
         const b = w.querySelector('.os-win-body');
         const r = rect(w);
@@ -451,6 +556,7 @@ export async function runSelfTest({ os, mount, getAudio, calls, hostSet, out }) 
         os.closeAll();
         await sleep(20);
       }
+      os.mountDisk('A:', null);
       check('all apps open, fit on screen, no body overflow', bad.length === 0, bad.join('; '));
     }
 

@@ -1,0 +1,242 @@
+{
+ "atlases": {
+  "A": {
+   "layers": {
+    "sun": {
+     "file": "lm/A_sun.webp",
+     "range": 3.837681770324707,
+     "size": 2048,
+     "light": "sun"
+    },
+    "sky": {
+     "file": "lm/A_sky.webp",
+     "range": 0.27092841267585754,
+     "size": 1024,
+     "light": "sky"
+    },
+    "lamp": {
+     "file": "lm/A_lamp.webp",
+     "range": 12.574040412902832,
+     "size": 1024,
+     "light": "lamp"
+    },
+    "table": {
+     "file": "lm/A_table.webp",
+     "range": 1.538434386253357,
+     "size": 1024,
+     "light": "table"
+    },
+    "ceiling": {
+     "file": "lm/A_ceiling.webp",
+     "range": 6.7205047607421875,
+     "size": 1024,
+     "light": "ceiling"
+    },
+    "tv": {
+     "file": "lm/A_tv.webp",
+     "range": 0.6405017971992493,
+     "size": 1024,
+     "light": "tv"
+    }
+   },
+   "coverage": 0.8237888813018799,
+   "chroma": {
+    "file": "lm/A_chroma.webp",
+    "tile": 512,
+    "cols": 4,
+    "rows": 2,
+    "order": [
+     "sun",
+     "sky",
+     "lamp",
+     "table",
+     "ceiling",
+     "tv"
+    ]
+   }
+  },
+  "B": {
+   "layers": {
+    "sun": {
+     "file": "lm/B_sun.webp",
+     "range": 3.2893145084381104,
+     "size": 2048,
+     "light": "sun"
+    },
+    "sky": {
+     "file": "lm/B_sky.webp",
+     "range": 0.8896399736404419,
+     "size": 1024,
+     "light": "sky"
+    },
+    "lamp": {
+     "file": "lm/B_lamp.webp",
+     "range": 15.240396499633789,
+     "size": 1024,
+     "light": "lamp"
+    },
+    "table": {
+     "file": "lm/B_table.webp",
+     "range": 32.0,
+     "size": 1024,
+     "light": "table"
+    },
+    "ceiling": {
+     "file": "lm/B_ceiling.webp",
+     "range": 32.0,
+     "size": 1024,
+     "light": "ceiling"
+    },
+    "tv": {
+     "file": "lm/B_tv.webp",
+     "range": 0.8780473470687866,
+     "size": 1024,
+     "light": "tv"
+    }
+   },
+   "coverage": 0.510770320892334,
+   "chroma": {
+    "file": "lm/B_chroma.webp",
+    "tile": 512,
+    "cols": 4,
+    "rows": 2,
+    "order": [
+     "sun",
+     "sky",
+     "lamp",
+     "table",
+     "ceiling",
+     "tv"
+    ]
+   }
+  },
+  "E": {
+   "layers": {
+    "sun": {
+     "file": "lm/E_sun.webp",
+     "range": 4.0635786056518555,
+     "size": 2048,
+     "light": "sun"
+    },
+    "sky": {
+     "file": "lm/E_sky.webp",
+     "range": 0.9004266262054443,
+     "size": 1024,
+     "light": "sky"
+    },
+    "lamp": {
+     "file": "lm/E_lamp.webp",
+     "range": 4.358395099639893,
+     "size": 1024,
+     "light": "lamp"
+    },
+    "table": {
+     "file": "lm/E_table.webp",
+     "range": 10.091794967651367,
+     "size": 1024,
+     "light": "table"
+    },
+    "ceiling": {
+     "file": "lm/E_ceiling.webp",
+     "range": 26.256641387939453,
+     "size": 1024,
+     "light": "ceiling"
+    },
+    "tv": {
+     "file": "lm/E_tv.webp",
+     "range": 1.0977972745895386,
+     "size": 1024,
+     "light": "tv"
+    }
+   },
+   "coverage": 0.6370153427124023,
+   "chroma": {
+    "file": "lm/E_chroma.webp",
+    "tile": 512,
+    "cols": 4,
+    "rows": 2,
+    "order": [
+     "sun",
+     "sky",
+     "lamp",
+     "table",
+     "ceiling",
+     "tv"
+    ]
+   }
+  }
+ },
+ "env": {
+  "sun": {
+   "files": [
+    "env/sun_0.webp",
+    "env/sun_1.webp",
+    "env/sun_2.webp"
+   ],
+   "range": 2.6353225708007812
+  },
+  "sky": {
+   "files": [
+    "env/sky_0.webp",
+    "env/sky_1.webp",
+    "env/sky_2.webp"
+   ],
+   "range": 2.826171875
+  },
+  "lamp": {
+   "files": [
+    "env/lamp_0.webp",
+    "env/lamp_1.webp",
+    "env/lamp_2.webp"
+   ],
+   "range": 10.3828125
+  },
+  "table": {
+   "files": [
+    "env/table_0.webp",
+    "env/table_1.webp",
+    "env/table_2.webp"
+   ],
+   "range": 10.30688762664795
+  },
+  "ceiling": {
+   "files": [
+    "env/ceiling_0.webp",
+    "env/ceiling_1.webp",
+    "env/ceiling_2.webp"
+   ],
+   "range": 80.0
+  },
+  "tv": {
+   "files": [
+    "env/tv_0.webp",
+    "env/tv_1.webp",
+    "env/tv_2.webp"
+   ],
+   "range": 1.646484375
+  }
+ },
+ "layers": [
+  "sun",
+  "sky",
+  "lamp",
+  "table",
+  "ceiling",
+  "tv"
+ ],
+ "lights": {
+  "sun": "sun",
+  "sky": "sky",
+  "lamp": "lamp",
+  "table": "table",
+  "ceiling": "ceiling",
+  "tv": "tv"
+ },
+ "env_levels": [
+  1024,
+  256,
+  64
+ ],
+ "encoding": "yc",
+ "env_encoding": "cbrt"
+}

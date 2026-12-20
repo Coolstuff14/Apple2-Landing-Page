@@ -9,6 +9,7 @@ function iconFor(sys, node) {
   if (node.kind) return node.kind;                       // drive | floppy | cdrom
   if (node.type === 'dir') return 'folder';
   const e = sys.fs.ext(node.name);
+  if (node.run) return sys.apps[node.run]?.icon || 'game';   // a program file (a game on its floppy)
   return e === 'txt' ? 'txt' : e === 'bmp' ? 'bmp' : (e === 'mid' || e === 'wav') ? 'audio' : 'txt';
 }
 
@@ -30,7 +31,8 @@ export default {
     function openNode(node) {
       if (node.type === 'dir') { path = [...path, node.name]; render(); return; }
       const e = sys.fs.ext(node.name);
-      if (e === 'txt') sys.open('notepad', { name: node.name, content: node.content ?? '', path: [...path, node.name] });
+      if (node.run) sys.open(node.run, node.args);          // a program: the game host checks that its disk is still in the drive
+      else if (e === 'txt') sys.open('notepad', { name: node.name, content: node.content ?? '', path: [...path, node.name] });
       else if (e === 'bmp') sys.open('paint', { picture: node.picture, name: node.name });
       else if (e === 'mid' || e === 'wav') sys.open('player', { track: node.track, play: true });
       else sys.msgBox({ title: node.name, icon: 'info', text: 'Summit 98 does not know how to open this kind of file.' });

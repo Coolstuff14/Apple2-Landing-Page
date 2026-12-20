@@ -1,0 +1,4 @@
+/* Styles for the desktop's games (every rule under .os98). Kept apart from os.css. */
+.os98 .os-gh-wrap { padding: 2px; background: #000; }
+.os98 .os-gh { position: relative; flex: none; outline: none; overflow: hidden; line-height: 0; background: #000; }
+.os98 .os-gh-canvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: default; }

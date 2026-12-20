@@ -3,6 +3,7 @@
 
 import { h } from '../dom.js';
 import { iconSvg } from '../icons.js';
+import { printJob, snapshot } from '../print.js';
 
 const CW = 360, CH = 240, MAX_UNDO = 16;
 const PALETTE = [
@@ -167,6 +168,8 @@ export default {
       }
     }
 
+    const print = () => printJob(sys, { title: st.name, kind: 'image', image: snapshot(canvas) }, 'paint');
+
     const win = sys.wm.open({
       appId: 'paint', title: 'untitled - Paint', icon: 'paint', w: 452, h: 372, minW: 300, minH: 250,
       color: [0.82, 0.82, 0.82], bodyClass: 'os-paint',
@@ -174,6 +177,7 @@ export default {
         { label: '&File', items: [
           { label: '&New', action: () => { pushUndo(); blank(); st.name = 'untitled'; title(); } },
           { label: '&Save as PNG...', hint: 'Ctrl+S', action: savePng },
+          { label: '&Print', hint: 'Ctrl+P', action: print },
           { sep: true },
           { label: 'Set As &Wallpaper' },
           { sep: true },
@@ -265,6 +269,7 @@ export default {
       const k = e.key.toLowerCase();
       if (k === 'z') { e.preventDefault(); undo(); }
       else if (k === 's') { e.preventDefault(); savePng(); }
+      else if (k === 'p') { e.preventDefault(); print(); }
     });
 
     blank();

@@ -23,11 +23,12 @@ import explorer from './apps/explorer.js';
 import terminal from './apps/terminal.js';
 import player from './apps/player.js';
 import game from './apps/game.js';
+import extraApps from './apps/extra.js';
 import { room, about, welcome, datetime, run, shutdown, display } from './apps/system.js';
 
 export { getAudio } from './audio.js';
 
-const APPS = { notepad, paint, explorer, terminal, player, game, room, about, welcome, datetime, run, shutdown, display };
+const APPS = { notepad, paint, explorer, terminal, player, game, room, about, welcome, datetime, run, shutdown, display, ...extraApps };
 const WALLPAPER = [0, 0.5, 0.5];
 const TASKBAR_SHARE = 28 / 480;
 
@@ -50,6 +51,8 @@ function createRoom(bridge) {
     },
     on: cb => ev.on('change', cb),
     exitFocus() { try { bridge?.exitFocus?.(); } catch (err) { console.warn('[os98] bridge.exitFocus failed', err); } },
+    /** Tell the host something happened on the desktop (a print job, a game score). The host may ignore it. */
+    send(type, payload) { try { bridge?.osEvent?.(type, payload); } catch (err) { console.warn('[os98] bridge.osEvent failed', err); } },
   };
 }
 

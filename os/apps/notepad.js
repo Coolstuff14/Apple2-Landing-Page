@@ -2,6 +2,7 @@
 
 import { h } from '../dom.js';
 import { button, listBox, dialog } from '../ui.js';
+import { printJob } from '../print.js';
 
 function saveAsDialog(sys, suggested) {
   return dialog(sys, { title: 'Save As', icon: 'notepad', w: 300 }, (win, done) => {
@@ -92,6 +93,7 @@ export default {
         ta.setRangeText(stamp, ta.selectionStart, ta.selectionEnd, 'end');
         setDirty(true);
       },
+      print: () => printJob(sys, { title: st.name || 'Untitled', kind: 'text', text: ta.value }, 'notepad'),
       wrap: () => { st.wrap = !st.wrap; ta.wrap = st.wrap ? 'soft' : 'off'; ta.classList.toggle('nowrap', !st.wrap); },
     };
 
@@ -106,7 +108,7 @@ export default {
           { label: 'Save &As...', action: () => save(true) },
           { sep: true },
           { label: 'Page Set&up...' },
-          { label: '&Print' },
+          { label: '&Print', hint: 'Ctrl+P', action: actions.print },
           { sep: true },
           { label: 'E&xit', action: () => win.close() },
         ] },
@@ -131,6 +133,7 @@ export default {
     ta.addEventListener('input', () => setDirty(true));
     win.el.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(false); }
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') { e.preventDefault(); actions.print(); }
       else if (e.key === 'F5') { e.preventDefault(); actions.timeDate(); }
     });
     if (args && (args.content != null || args.name)) load(args);

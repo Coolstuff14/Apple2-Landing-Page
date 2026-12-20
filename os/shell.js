@@ -6,8 +6,8 @@ import { icon, iconSvg } from './icons.js';
 import { TASKBAR_H, SCREEN_H } from './wm.js';
 import * as audio from './audio.js';
 
-const DESKTOP_APPS = ['explorer', 'terminal', 'notepad', 'paint', 'player', 'game', 'room'];
-const PROGRAM_APPS = ['terminal', 'explorer', 'notepad', 'paint', 'player', 'game', 'welcome', 'about'];
+const DESKTOP_APPS = ['explorer', 'terminal', 'notepad', 'paint', 'player', 'room'];
+const PROGRAM_APPS = ['terminal', 'explorer', 'notepad', 'paint', 'player', 'welcome', 'about'];      // games are not installed: they run from their floppies
 
 export function formatClock(d) {
   const hrs = d.getHours(), m = d.getMinutes();
@@ -51,7 +51,11 @@ export function createShell(sys) {
   taskbar.addEventListener('contextmenu', e => e.preventDefault());
   taskbar.addEventListener('mousedown', e => e.preventDefault());
 
-  const programs = () => PROGRAM_APPS.map(id => ({ label: sys.apps[id].title, icon: sys.apps[id].icon, action: () => sys.open(id) }));
+  // "Games" runs the game on the disk in drive A:, or says where the disks are.
+  const programs = () => [
+    ...PROGRAM_APPS.map(id => ({ label: sys.apps[id].title, icon: sys.apps[id].icon, action: () => sys.open(id) })),
+    ...(sys.apps.gamehost ? [{ sep: true }, { label: '&Games (disk in A:)', icon: 'game', action: () => sys.open('gamehost') }] : []),
+  ];
   const startItems = () => [
     { label: 'jakelee.info', icon: 'terminal', action: () => sys.open('terminal') },
     { sep: true },

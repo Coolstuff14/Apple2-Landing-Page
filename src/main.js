@@ -11,6 +11,8 @@ import { createAquarium } from './aquarium.js';
 import { SPECIES } from './fishkit.js';
 import { createFishMode } from './fishmode.js';
 import { createFishAudio } from './fishaudio.js';
+import { loadFeatures } from './features/index.js';
+import { FLOPPY_DISKS } from './floppies.js';
 
 const $ = (s) => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
@@ -19,7 +21,9 @@ const b2t = (v) => new THREE.Vector3(v[0], v[2], -v[1]);      // Blender (Z up) 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => x * x * (3 - 2 * x);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (matchMedia('(pointer: coarse)').matches) $('#hint').textContent = 'Drag to look around · pinch to move closer · tap things';
+if (matchMedia('(pointer: coarse)').matches && $('#hint')) $('#hint').textContent = 'Drag to look around · pinch to move closer · tap things';
+// the one line of help goes away once the visitor has used the room
+for (const ev of ['pointerdown', 'wheel', 'touchstart']) window.addEventListener(ev, () => $('#title')?.classList.add('used'), { once: true, passive: true, capture: true });
 
 const loaderEl = $('#loader'), barEl = $('#bar'), msgEl = $('#msg');
 if (Q.has('still')) loaderEl.style.transition = 'none';
@@ -32,7 +36,7 @@ boot().catch((err) => {
 });
 
 async function boot() {
-  progress(0.03, 'Dialing up…');
+  progress(0.03, 'Dialing up jakelee.info…');
   // room.glb, meta.json and the lightmaps must come from one bake, and the host caches assets/** for a day. The two
   // small JSON files are therefore always revalidated, and every other asset URL carries a fingerprint of them.
   const [metaTxt, lmTxt] = await Promise.all(['meta.json', 'lightmaps.json'].map((f) => fetch(ASSETS + f, { cache: 'no-cache' }).then((r) => r.text())));
@@ -42,6 +46,7 @@ async function boot() {
   const BAKE = (fp >>> 0).toString(36);
   THREE.DefaultLoadingManager.setURLModifier((url) => (url.startsWith(ASSETS) && !url.includes('?') ? `${url}?v=${BAKE}` : url));
   const LAYERS = lmInfo.layers;
+  const bus = { subs: {}, on(type, cb) { (this.subs[type] ||= []).push(cb); }, emit(type, data) { for (const cb of this.subs[type] || []) { try { cb(data); } catch (e) { console.warn(e); } } } };
 
   // ------------------------------------------------------------------ renderers
   const canvas = $('#gl');
@@ -59,7 +64,7 @@ async function boot() {
   const texLoader = new THREE.TextureLoader();
   const jobs = [];
   let done = 0;
-  const track = (p) => { jobs.push(p); p.then(() => { done++; progress(0.1 + 0.85 * done / jobs.length, 'Loading baked light…'); }); return p; };
+  const track = (p) => { jobs.push(p); p.then(() => { done++; progress(0.1 + 0.85 * done / jobs.length, 'Loading the room…'); }); return p; };
   // site/ serves lossless RGBM PNGs; dist/ (npm run pack) serves WebP brightness + chroma ("yc"), see tools/pack_site.py
   const LM_ENC = lmInfo.encoding || 'rgbm', ENV_ENC = lmInfo.env_encoding || 'rgbm';
   const lmTex = {}; const envTex = {}; const chromaTex = {};
@@ -226,12 +231,13 @@ async function boot() {
   const LAVA_LIGHT = new THREE.Color(0.10, 0.62, 1.0);      // blue liquid with green wax: the baked layer is white, so the colour is a free runtime choice
   const sunHi = col(L.sun.color), sunLo = new THREE.Color(1.0, 0.30, 0.09), skyDay = col(L.sky.color), skyNight = new THREE.Color(0.10, 0.16, 0.34);
   let lightsDirty = true;
+  const seasonTint = { sun: new THREE.Color(1, 1, 1), sky: new THREE.Color(1, 1, 1), backdrop: new THREE.Color(1, 1, 1) };      // a feature (seasons) may recolour daylight; call ctx.lightsDirty() after changing it
   const roomListeners = [];
   function computeTints(time) {
     const s = cur.sun;
     const flick = 1 + 0.035 * Math.sin(time * 1.7) + 0.02 * Math.sin(time * 4.3);
-    const o = cur.blinds, sunC = sunLo.clone().lerp(sunHi, smooth(s)).multiplyScalar(Math.pow(s, 1.6) * GAIN.sun);
-    const skyC = skyNight.clone().multiplyScalar(0.5).lerp(skyDay.clone(), smooth(s)).multiplyScalar(GAIN.sky);
+    const o = cur.blinds, sunC = sunLo.clone().lerp(sunHi, smooth(s)).multiplyScalar(Math.pow(s, 1.6) * GAIN.sun).multiply(seasonTint.sun);
+    const skyC = skyNight.clone().multiplyScalar(0.5).lerp(skyDay.clone(), smooth(s)).multiplyScalar(GAIN.sky).multiply(seasonTint.sky);
     const out = {
       // the blinds are a crossfade between two baked light states
       sun: sunC.clone().multiplyScalar(1 - o), sun_open: sunC.clone().multiplyScalar(o * GAIN.open),
@@ -276,7 +282,7 @@ async function boot() {
     const w = window.innerWidth, h = window.innerHeight, a = w / h;
     const v = a >= REF_ASPECT ? 2 * Math.atan(Math.tan(HFOV / 2) / REF_ASPECT) : Math.min(2 * Math.atan(Math.tan(HFOV / 2) / a), 1.35);
     roomFov = THREE.MathUtils.radToDeg(v);
-    if (!fm?.on) camera.fov = roomFov;          // while you are a fish the swim controller owns the lens
+    if (!fm?.on && !ext?.ownsLens) camera.fov = roomFov;          // while you are a fish (or a feature's mode owns the lens) the room does not set it
     camera.aspect = a; camera.updateProjectionMatrix();
     renderer.setSize(w, h, false); css.setSize(w, h);
     dust.uniforms.uScale.value = Math.min(h, 1100) * renderer.getPixelRatio() / 1000;
@@ -290,7 +296,7 @@ async function boot() {
     return { pos: scrC.clone().add(new THREE.Vector3(0, 0, d)), target: scrC.clone() };
   }
   let mode = 'room';                 // 'room' | 'monitor' | 'notebook' | 'fish'
-  let fm = null, roomFov = 31;       // fish mode (created further down, once the aquarium's items exist)
+  let fm = null, roomFov = 31, ext = null;       // ext = the feature-provided mode that is active while mode === 'ext'       // fish mode (created further down, once the aquarium's items exist)
   let tween = null, saved = null;
   function flyTo(view, ms, after) {
     const from = { pos: camera.position.clone(), target: controls.target.clone() };
@@ -333,6 +339,7 @@ async function boot() {
     setRoom: (k, v) => setRoom(k, v, true),
     onRoomChange: (cb) => { roomListeners.push(cb); },
     exitFocus: () => exitFocus(),
+    osEvent: (type, payload) => bus.emit('os:' + type, payload),
   };
   function onScreenColor() {
     if (!os) return;
@@ -362,12 +369,18 @@ async function boot() {
   // ------------------------------------------------------------------ items: every object answers
   // The export writes a per-vertex item id, so picking is a plain ray cast against the real geometry (correct
   // occlusion, no hand-placed boxes). Content lives in items.js, behaviour below.
+  // Plug-ins (site/src/features/*.js, see docs/contracts.md): each brings its own item texts and behaviour.
+  const FEATS = await loadFeatures(meta, Q);
+  for (const F of FEATS) Object.assign(ITEM_DEFS, F.items || {});
   const itemById = new Map(), itemByKey = new Map();
   for (const it of meta.items) {
     const rec = { ...it, ...(ITEM_DEFS[it.key] || { label: it.key, text: '' }), box: new THREE.Box3().setFromPoints([b2t(it.lo), b2t(it.hi)]) };
     itemById.set(it.id, rec); itemByKey.set(it.key, rec);
   }
   pickables.forEach((o) => { if (o.userData.itemKey) o.userData.itemId = itemByKey.get(o.userData.itemKey)?.id; });
+  let runtimeId = 9100;                      // items that are not baked geometry (a train, a helicopter): registered by features
+  const addItem = (key, def = {}, box = null) => { const rec = { id: runtimeId++, key, ...(ITEM_DEFS[key] || { label: key, text: '' }), ...def, box: box || new THREE.Box3() }; itemById.set(rec.id, rec); itemByKey.set(key, rec); return rec; };
+  const feats = [];
   const FISH_ID = 9001;                      // the fish are not baked geometry: one runtime item, sub = which fish
   if (aq) { const rec = { id: FISH_ID, key: 'fish', ...ITEM_DEFS.fish, box: new THREE.Box3(aq.lo.clone(), aq.hi.clone()) }; itemById.set(FISH_ID, rec); itemByKey.set('fish', rec); }
   {  // the gaps between the slats should still read as "blinds"
@@ -385,6 +398,9 @@ async function boot() {
     ray.setFromCamera(ndc, camera);
     const hits = ray.intersectObjects(pickList, false);
     const fish = aq ? aq.pickFish(ray.ray) : null;       // fish swim behind glass: they win over the pane, lose to anything opaque in front
+    let live = null;                                      // unbaked things a feature draws itself: the nearest one wins over whatever is behind it
+    for (const f of feats) { const c = f.pick ? f.pick(ray.ray) : null; if (c && (!live || c.dist < live.dist)) live = c; }
+    if (live && (!hits.length || live.dist < hits[0].distance) && itemByKey.get(live.key)) return { item: itemByKey.get(live.key), sub: live.sub || 0, uv: null, point: live.point || ray.ray.at(live.dist, new THREE.Vector3()), mat: '', live };
     for (const h of hits) {
       if (fish && (h.object.userData.tankGlass || fish.dist < h.distance)) {
         const solid = hits.find((o) => !o.object.userData.tankGlass);
@@ -409,6 +425,8 @@ async function boot() {
     tipName.textContent = name; tipText.textContent = text || ''; tipText.hidden = !text; tipHint.textContent = hint || ''; tipHint.hidden = !hint;
     tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.hidden = false;
     tip.classList.toggle('flip-x', x > window.innerWidth - 250); tip.classList.toggle('flip-y', y > window.innerHeight - 96);
+    const r = tip.getBoundingClientRect();          // on a narrow screen neither side has room: slide the label back into view
+    if (r.left < 4) tip.style.left = `${x + 4 - r.left}px`; else if (r.right > window.innerWidth - 4) tip.style.left = `${x - (r.right - window.innerWidth + 4)}px`;
   }
   const hideTip = () => { tip.hidden = true; canvas.classList.remove('hot'); shared.uHover.value.x = 0; };
   function say(name, text, hint, key = null, ms = 4200, handwritten = false) { note = { key, until: performance.now() + ms, x: ptr.x, y: ptr.y }; paintTip(name, text, hint, ptr.x, ptr.y, handwritten); }
@@ -420,7 +438,8 @@ async function boot() {
   let examined = null, monPower = true, crtPow = 1, crtFlash = 0, muted = false, vol = 0.8, calMonth = 9, globeVel = 0;
   const pcState = () => (os ? (os.getState ? os.getState() : (os.isOn() ? 'on' : 'off')) : 'none');
   const stereoRegionOf = (hit) => (hit.mat === 'stereo_front' && hit.uv ? stereoRegion(hit.uv.x * 768, hit.uv.y * 480) : 'toggle');
-  const cdCover = (sub) => ((Math.floor(sub / 2) % 2 === 0 ? 2 : 0) + (sub % 2)) % meta.cds.covers.length;   // matches the UV cell each case shows
+  const cdSlot = (sub) => meta.cdrack?.slots?.[sub] || null;      // a CD rack lists where each case sits and which cover it shows
+  const cdCover = (sub) => (cdSlot(sub) ? cdSlot(sub).cover : ((Math.floor(sub / 2) % 2 === 0 ? 2 : 0) + (sub % 2))) % meta.cds.covers.length;   // matches the UV cell each case shows
   const timeName = (v) => (v > 0.75 ? 'Golden hour' : v > 0.2 ? 'Dusk' : 'Night');
   function setMonPower(on) { if (monPower === !!on) return; monPower = !!on; if (monPower) { crtFlash = 1; carrier.style.visibility = ''; } lightsDirty = true; }
   function openOnPc(app, args, it) {
@@ -497,6 +516,7 @@ async function boot() {
       calTex.needsUpdate = true; calMat.uniforms.map.value = calTex;
     }
     say('Calendar', `${name} 1998`, 'Click again to turn the page', 'calendar');
+    bus.emit('calendar', calMonth);
   }
 
   // ---- notebook: sit over the page and write on it with the pencil (strokes go into the page's texture)
@@ -649,11 +669,8 @@ async function boot() {
   });
 
   // ---- removable media: a floppy or CD travels to its drive as an unbaked proxy and is mounted on the desktop
-  const FLOPPY_FILES = [
-    { label: 'GAMES', files: [{ name: 'README.TXT', content: 'GAMES\r\n\r\nPowder Day is already installed:\r\nStart > Programs > Powder Day.' }, { name: 'SCORES.TXT', content: '[placeholder — nobody has written their scores down yet]' }] },
-    { label: 'TRIP PICS', files: [{ name: 'PEAK.BMP', picture: 'mountain' }, { name: 'DUSK.BMP', picture: 'sunset' }, { name: 'CAPTIONS.TXT', content: '[placeholder — add what the pictures are]' }] },
-    { label: 'BACKUP', files: [{ name: 'BACKUP.TXT', content: '[placeholder — nothing has been backed up to this disk yet]' }] },
-  ];
+  const FLOPPY_FILES = FLOPPY_DISKS;        // what is on each disk, and which program a disk starts (site/src/floppies.js)
+  const ND = Math.max(1, meta.disks?.length || 3);
   const media = { floppy: null, cd: null, flights: [] };
   const drivePos = { floppy: b2t(meta.drives?.floppy || [1.076, -0.503, 0.911]), cd: b2t(meta.drives?.cd || [1.076, -0.503, 1.003]) };
   const disksTex = matByName.disks?.uniforms.map.value || null;
@@ -663,7 +680,7 @@ async function boot() {
     const g = new THREE.BoxGeometry(0.09, 0.0033, 0.094); const uv = g.attributes.uv, pos = g.attributes.position;
     for (let k = 0; k < uv.count; k++) {
       const top = k >= 8 && k < 12;                 // BoxGeometry face order: +x, -x, +y, -y, +z, -z
-      if (top) uv.setXY(k, (i + pos.getX(k) / 0.09 + 0.5) / 3, pos.getZ(k) / 0.094 + 0.5); else uv.setXY(k, (i + 0.03) / 3, 0.985);
+      if (top) uv.setXY(k, (i + pos.getX(k) / 0.09 + 0.5) / ND, pos.getZ(k) / 0.094 + 0.5); else uv.setXY(k, (i + 0.03) / ND, 0.985);
     }
     return new THREE.Mesh(g, makeProxyMaterial({ map: disksTex, shared }));
   }
@@ -682,7 +699,7 @@ async function boot() {
   const flying = () => media.flights.length > 0;
   function ejectFloppy(after) {
     const i = media.floppy; if (i == null) { after && after(); return; }
-    media.floppy = null; os?.mountDisk?.('A:', null);
+    media.floppy = null; os?.mountDisk?.('A:', null); bus.emit('floppy', null);
     const d = meta.disks[i];
     fly('floppy', floppyProxy(i), b2t(d.pos), d.rot, false, () => { if (media.floppy == null) shared.uHideSub.value = -1; after && after(); });
   }
@@ -692,23 +709,24 @@ async function boot() {
     ejectFloppy(() => {
       const d = meta.disks[i]; shared.uHideSub.value = i; media.floppy = i;
       fly('floppy', floppyProxy(i), b2t(d.pos), d.rot, true, () => {
-        os?.mountDisk?.('A:', FLOPPY_FILES[i]);
-        if (pcState() === 'on') os.open('explorer', { path: ['A:'] });
-        ptr.dirty = true;
+        const disk = FLOPPY_FILES[i] || { label: `DISK ${i + 1}`, files: [] };
+        os?.mountDisk?.('A:', disk);
+        if (pcState() === 'on') { if (disk.run) { os.open(disk.run, disk.args); if (mode === 'room' && !tween) focusMonitor(); } else os.open('explorer', { path: ['A:'] }); }      // a game disk starts its game and sits you down to play
+        bus.emit('floppy', i); ptr.dirty = true;
       });
     });
   }
   function ejectCd(after) {
     const i = media.cd; if (i == null) { after && after(); return; }
     media.cd = null; os?.mountDisk?.('D:', null); try { if (osAudio?.isPlaying()) osAudio.stop(); } catch (e) { /* no audio */ }
-    fly('cd', cdProxy(), cdHome, 0, false, after);
+    fly('cd', cdProxy(), media.cdHome || cdHome, 0, false, after);
   }
-  function insertCd(i) {
+  function insertCd(i, from = null) {
     if (flying()) return;
     if (media.cd === i) { ejectCd(); return; }
     ejectCd(() => {
-      media.cd = i;
-      fly('cd', cdProxy(), cdHome, 0, true, () => {
+      media.cd = i; media.cdHome = from || cdHome;
+      fly('cd', cdProxy(), media.cdHome, 0, true, () => {
         const name = meta.cds.covers[i], n = osAudio?.tracks?.length || 4;
         os?.mountDisk?.('D:', { label: name, files: [{ name: 'TRACK01.MID', track: i % n }] });
         if (pcState() === 'on') os.open('player', { track: i % n, play: true });
@@ -718,13 +736,13 @@ async function boot() {
   }
   os?.mountDisk?.('A:', null); os?.mountDisk?.('D:', null);        // the room starts with both drives empty
   RUN.disks = (hit) => insertFloppy(hit.sub);
-  RUN.cds = (hit) => insertCd(cdCover(hit.sub));
+  RUN.cds = (hit) => { const sl = cdSlot(hit.sub); insertCd(cdCover(hit.sub), sl ? b2t(sl.pos) : null); };
   RUN.floppy = (hit) => { if (media.floppy != null) ejectFloppy(); else openOnPc('explorer', { path: ['A:'] }, hit.item); };
   RUN.cdrom = (hit) => { if (media.cd != null) ejectCd(); else openOnPc('explorer', { path: ['D:'] }, hit.item); };
-  DESCRIBE.disks = (hit) => ({ name: `Floppy: ${FLOPPY_FILES[hit.sub]?.label ?? 'disk'}`, text: media.floppy === hit.sub ? 'In the drive.' : '', hint: media.floppy === hit.sub ? 'Click to take it out' : 'Click to put it in the drive' });
+  DESCRIBE.disks = (hit) => ({ name: `Floppy: ${FLOPPY_FILES[hit.sub]?.label ?? 'disk'}`, text: media.floppy === hit.sub ? 'In the drive.' : (FLOPPY_FILES[hit.sub]?.about || ''), hint: media.floppy === hit.sub ? 'Click to take it out' : (FLOPPY_FILES[hit.sub]?.run ? 'Click to load it on the computer' : 'Click to put it in the drive') });
   DESCRIBE.cds = (hit) => { const i = cdCover(hit.sub); return { name: `CD: ${meta.cds.covers[i]}`, text: media.cd === i ? 'In the drive.' : '', hint: media.cd === i ? 'Click to take it out' : 'Click to play it' }; };
   DESCRIBE.floppy = () => ({ name: 'Floppy drive', text: media.floppy != null ? `${FLOPPY_FILES[media.floppy].label} is in the drive.` : 'Empty.', hint: media.floppy != null ? 'Click to eject' : 'Click to open drive A: · click a floppy on the desk to insert it' });
-  DESCRIBE.cdrom = () => ({ name: 'CD-ROM drive', text: media.cd != null ? `${meta.cds.covers[media.cd]} is in the drive.` : 'Empty.', hint: media.cd != null ? 'Click to eject' : 'Click to open drive D: · click a CD on the desk to play it' });
+  DESCRIBE.cdrom = () => ({ name: 'CD-ROM drive', text: media.cd != null ? `${meta.cds.covers[media.cd]} is in the drive.` : 'Empty.', hint: media.cd != null ? 'Click to eject' : 'Click to open drive D: · click a CD to play it' });
 
   // ---- photo board: the user's albums. Each frame shows one picture of an album; its name is the handwritten
   // note; clicking the frame you are looking at flips to the album's next picture.
@@ -737,6 +755,7 @@ async function boot() {
   for (const a of userAssets.albums || []) albums[`${a.kind}:${a.sub}`] = { ...a, index: 0 };
   let boardCanvas = null, boardTex = null;
   try {
+    if (userAssets.poster && matByName.poster_small) { const t = await loadUserTex(userAssets.poster); matByName.poster_small.uniforms.map.value = t; matByName.poster_small.uniforms.uUseMap.value = 1; }
     if (userAssets.mug && matByName.mug) { const t = await loadUserTex(userAssets.mug); matByName.mug.uniforms.map.value = t; matByName.mug.uniforms.uUseMap.value = 1; }
     if (userAssets.pinboard && matByName.pinboard_items) {
       const t = await loadUserTex(userAssets.pinboard);
@@ -805,6 +824,50 @@ async function boot() {
     examine(hit);
   }
 
+  // ---- feature modes: a feature can take the camera and the input for a while (ride the train, sit over the peg board)
+  let extSaved = null;
+  const modes = {
+    get current() { return mode; }, get active() { return ext; },
+    /** m = { id, update(dt, time)?, requestExit()?, backLabel?, ownsLens?, hideCss?, scene?, exposure?, bodyClass? }. Only from the room view. */
+    enter(m) {
+      if (mode !== 'room' || tween || !m) return false;
+      ext = m; mode = 'ext'; lightsDirty = true; controls.enabled = false; examined = null; unsay(); hideTip(); aq?.setHover(-1);
+      extSaved = { pos: camera.position.clone(), target: controls.target.clone(), near: camera.near };
+      document.body.classList.add('extmode'); if (m.bodyClass) document.body.classList.add(m.bodyClass);
+      backBtn.innerHTML = `← ${m.backLabel || 'Back to the room'} <kbd>Esc</kbd>`; backBtn.hidden = false;
+      return true;
+    },
+    /** The mode is over. view = { pos, target } (three.js coords) to end at, default where the camera was; fly = ms of camera travel (0 = cut). */
+    leave({ view = null, fly = 900 } = {}) {
+      if (mode !== 'ext') return;
+      const m = ext; ext = null; mode = 'room';
+      document.body.classList.remove('extmode'); if (m.bodyClass) document.body.classList.remove(m.bodyClass);
+      backBtn.hidden = true; backBtn.innerHTML = backHtml;
+      camera.near = extSaved.near; camera.up.set(0, 1, 0); fit(); lightsDirty = true; cssDirty = true; unsay(); hideTip();
+      const v = view || extSaved;
+      controls.target.copy(camera.position).add(camera.getWorldDirection(new THREE.Vector3()));      // start the way back from where the mode left the camera looking
+      if (fly > 0) flyTo({ pos: v.pos.clone(), target: v.target.clone() }, fly, () => { controls.enabled = true; ptr.dirty = true; });
+      else { camera.position.copy(v.pos); controls.target.copy(v.target); camera.lookAt(v.target); controls.enabled = true; ptr.dirty = true; }
+    },
+  };
+  function leaveExt() { if (ext?.requestExit) ext.requestExit(); else modes.leave(); }       // Esc / the back button
+
+  // ---- features: what a plug-in gets to work with (documented in docs/contracts.md)
+  const ctx = {
+    THREE, scene, camera, controls, canvas, renderer, meta, fx, shared, matByName, texLoader, ASSETS, Q, b2t, reduceMotion, still: Q.has('still'),
+    items: { get: (k) => itemByKey.get(k), add: addItem }, RUN, ACT, DESCRIBE,
+    say, unsay, hideTip, flyTo, clampPos, home, viewFor, pickAt, project: (bp) => project(bp), ptr, modes, bus, tints, state, setRoom,
+    examine: (key, sub = 0) => { const it = itemByKey.get(key); if (it) examine({ item: it, sub, uv: null, point: null, mat: '' }); return !!it; },
+    os: () => os, pcState, openOnPc, user: userAssets, loadUserTex,
+    lightsDirty: () => { lightsDirty = true; }, proxyMaterial: (o = {}) => makeProxyMaterial({ ...o, shared }), emissiveMaterial: makeEmissiveMaterial,
+    backdrop: { mat: backdropMat, mesh: fx.fx_backdrop || null }, seasonTint,
+    get mode() { return mode; }, get examined() { return examined; }, get tween() { return !!tween; },
+  };
+  for (const F of FEATS) {
+    try { const inst = (await F.create(ctx)) || {}; inst.id = F.id; feats.push(inst); Object.assign(RUN, inst.RUN || {}); Object.assign(ACT, inst.ACT || {}); Object.assign(DESCRIBE, inst.DESCRIBE || {}); }
+    catch (e) { console.warn(`feature ${F.id} failed to start`, e); }
+  }
+
   // ---- pointer
   let hover = null;
   function updateHover() {
@@ -812,6 +875,7 @@ async function boot() {
     shared.uHover.value.x = hover && hover.item.mode !== 'hover' && !hover.item.nohl ? hover.item.id : 0;
     canvas.classList.toggle('hot', !!hover && hover.item.mode !== 'hover');
     aq?.setHover(hover && hover.item.key === 'fish' ? hover.sub : -1);
+    for (const f of feats) if (f.hover) f.hover(hover);
     if (note && performance.now() < note.until && (!hover || hover.item.key === note.key || (hover.item.key2 && hover.item.key2 === note.key) || Math.hypot(ptr.x - note.x, ptr.y - note.y) < 28)) return;
     note = null;
     if (!hover || hover.item.silent) { tip.hidden = true; return; }
@@ -862,13 +926,13 @@ async function boot() {
   window.addEventListener('blur', () => keyTarget.fill(0));
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
-    if (mode === 'monitor') exitFocus(); else if (mode === 'notebook') exitNotebook(); else if (mode === 'fish') fm.exit();
+    if (mode === 'monitor') exitFocus(); else if (mode === 'notebook') exitNotebook(); else if (mode === 'fish') fm.exit(); else if (mode === 'ext') leaveExt();
   });
 
   // ------------------------------------------------------------------ the only on-screen controls: reset view, step away, clear page
   function syncHud() { /* nothing on screen mirrors room state now; the desktop's Room Control listens through the bridge */ }
   $('#btn-reset').addEventListener('click', () => { if (mode !== 'room') return; examined = null; unsay(); flyTo(home, 900, () => { controls.enabled = true; ptr.dirty = true; }); });
-  $('#btn-back').addEventListener('click', () => (mode === 'notebook' ? exitNotebook() : mode === 'fish' ? fm.exit() : exitFocus()));
+  $('#btn-back').addEventListener('click', () => (mode === 'notebook' ? exitNotebook() : mode === 'fish' ? fm.exit() : mode === 'ext' ? leaveExt() : exitFocus()));
   $('#btn-clear').addEventListener('click', nbClear);
 
   // ------------------------------------------------------------------ loop
@@ -887,7 +951,7 @@ async function boot() {
   const IDLE_FPS = num('fps', 30), IDLE_MS = IDLE_FPS > 0 ? 1000 / IDLE_FPS : 0, FLICKER_S = 0.25;
   let busy = true, lastTick = -1e9, lastInput = performance.now(), rafId = 0;
   for (const ev of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart']) window.addEventListener(ev, () => { lastInput = performance.now(); }, { passive: true, capture: true });
-  const camPrev = new Float32Array(32); let cssDirty = true;
+  const camPrev = new Float64Array(32); let cssDirty = true;      // float64: rounding a matrix element to float32 would read as "the camera moved" forever
   window.addEventListener('resize', () => { cssDirty = true; });
   function cameraMoved() {
     const a = camera.matrixWorld.elements, b = camera.projectionMatrix.elements; let moved = false;
@@ -924,11 +988,11 @@ async function boot() {
       lavaHalo.material.opacity = 0.16 * cur.lava; lavaMat.uniforms.uOn.value = cur.lava;
       const s = cur.sun;
       backdropMat.uniforms.uI.value = 0.02 + 3.2 * Math.pow(s, 1.4);
-      backdropMat.uniforms.uColor.value.setRGB(1.0, 0.55 + 0.4 * s, 0.35 + 0.5 * s).lerp(new THREE.Color(0.3, 0.45, 1.0), 1 - smooth(clamp01(s * 3)));
+      backdropMat.uniforms.uColor.value.setRGB(1.0, 0.55 + 0.4 * s, 0.35 + 0.5 * s).lerp(new THREE.Color(0.3, 0.45, 1.0), 1 - smooth(clamp01(s * 3))).multiply(seasonTint.backdrop);
       dust.uniforms.uI.value = Math.pow(s, 1.5);
       screenMat.uniforms.uGlow.value.copy(crtColor);
       ledMon.uniforms.uI.value = monPower ? 0.6 + 3.4 * cur.crt : 0; displayMat.uniforms.uI.value = state.stereo ? 3.0 : 0.45;
-      renderer.toneMappingExposure = baseExposure * (1 + 0.9 * (1 - smooth(s)) * (1 - 0.5 * cur.lamp));
+      renderer.toneMappingExposure = baseExposure * (1 + 0.9 * (1 - smooth(s)) * (1 - 0.5 * cur.lamp)) * (mode === 'ext' && ext.exposureGain ? ext.exposureGain : 1);      // a mode may open the lens (up on the dim train shelf)
     }
     ledHdd.uniforms.uI.value = state.monitor && Math.sin(time * 23) * Math.sin(time * 3.1) > 0.35 ? 5 : 0;
     lavaMat.uniforms.uTime.value = time; dust.uniforms.uTime.value = time;
@@ -967,7 +1031,9 @@ async function boot() {
       if (f.t >= 1) { media.flights.splice(i, 1); f.done(); }
     }
 
+    for (const f of feats) if (f.update) f.update(dt, time);
     if (mode === 'fish') fm.update(dt);
+    else if (mode === 'ext' && !tween) ext.update?.(dt, time);
     else if (tween) {
       const f = clamp01((performance.now() - tween.t0) / tween.ms), e = f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2;
       camera.position.lerpVectors(tween.from.pos, tween.to.pos, e);
@@ -978,17 +1044,18 @@ async function boot() {
       controls.update(); clampCamera(); camera.lookAt(controls.target);
     }
     const party = mode === 'fish' && fm.where === 'rave' && fm.rave;
-    if (party) { renderer.toneMappingExposure = 1.0; renderer.render(fm.rave.scene, camera); partied = true; }
+    const other = party ? fm.rave.scene : (mode === 'ext' && ext.scene) || null;       // a mode may draw its own scene instead of the room
+    if (other) { renderer.toneMappingExposure = party ? 1.0 : (ext.exposure ?? 1.0); renderer.render(other, camera); partied = true; }
     else { if (partied) { partied = false; lightsDirty = true; } renderer.render(scene, camera); }
     const camMoved = cameraMoved();
-    if ((camMoved || cssDirty || frames < 3) && !fm?.hideCss) { css.render(cssScene, camera); cssDirty = false; }   // the DOM desktop only needs re-placing when the view changes
-    busy = mode === 'fish' || camMoved || easing || !!tween || media.flights.length > 0 || crtPow !== powT || cur.blinds !== (state.blinds ? 1 : 0)
+    if ((camMoved || cssDirty || frames < 3) && !fm?.hideCss && !ext?.hideCss) { css.render(cssScene, camera); cssDirty = false; }   // the DOM desktop only needs re-placing when the view changes
+    busy = mode === 'fish' || mode === 'ext' || feats.some((f) => f.busy && f.busy()) || camMoved || easing || !!tween || media.flights.length > 0 || crtPow !== powT || cur.blinds !== (state.blinds ? 1 : 0)
       || performance.now() - lastInput < 2000 || globeVel > 1e-3;
     if (++frames === 3) { loaderEl.classList.add('done'); document.body.dataset.ready = '1'; }
   }
   const project = (bp) => { const v = b2t(bp).project(camera); return [(v.x + 1) / 2 * window.innerWidth, (1 - v.y) / 2 * window.innerHeight]; };
   const probe = (x, y) => { const h = pickAt(x, y); return h ? { key: h.item.key, sub: h.sub, label: h.item.label, tip: tipFor(h), mode: h.item.mode || 'examine', hasText: !!h.item.text, hasAct: !!(RUN[h.item.key2 || h.item.key] || ACT[h.item.key]) } : null; };
-  window.__room = { tank: aq, get fish() { return fm; }, tankView, get fishAudio() { return fishAudio; }, get frames() { return frames; }, state, setRoom, focusMonitor, exitFocus, camera, controls, meta, project, probe,
+  window.__room = { feat: Object.fromEntries(feats.map((f) => [f.id, f.test || f])), modes, bus, tank: aq, get fish() { return fm; }, tankView, get fishAudio() { return fishAudio; }, get frames() { return frames; }, state, setRoom, focusMonitor, exitFocus, camera, controls, meta, project, probe,
     items: [...itemByKey.values()].map((i) => ({ key: i.key, label: i.label, mode: i.mode || 'examine', text: i.text || '', run: !!RUN[i.key2 || i.key], act: !!ACT[i.key] })),
     get os() { return os; }, get examined() { return examined; }, get monPower() { return monPower; }, get calMonth() { return calMonth; },
     get keys() { return Array.from(shared.uKeys.value.slice(0, KB.keys.length)); }, get mouseOffset() { return shared.uMouseOff.value.toArray(); },
