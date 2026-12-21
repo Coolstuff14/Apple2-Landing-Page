@@ -3,6 +3,7 @@
 // audio is blocked/unavailable; every entry point degrades to a silent no-op.
 
 import { clamp, emitter } from './dom.js';
+import { ALBUMS } from './albums.js';
 
 let ctx = null, master = null, musicGain = null, analyser = null, sfxGain = null, noiseBuf = null;
 let muted = false;
@@ -167,6 +168,21 @@ const TRACKS = [
   },
 ];
 
+// Recorded tracks: orchestral CD albums (albums.js, rendered by tools/orchestra from VSCO 2 CE samples). They come after
+// the synthesized tunes; `src` is fetched and decoded only when the track is first played. A synthesized tune loops; a
+// recorded one goes on to the next track of its album (and back to the album's first).
+for (const al of ALBUMS) {
+  for (const t of al.tracks) {
+    TRACKS.push({ title: t.title, file: t.file, dur: t.dur, cover: al.cover,
+      src: new URL('../static/music/' + t.src, import.meta.url).href });
+  }
+}
+/** CD cover index -> track indices on that disc. Covers 0-3 are the four synthesized tunes, one per disc. */
+export function albumTracks(cover) {
+  const rec = TRACKS.map((t, i) => (t.src && t.cover === cover ? i : -1)).filter(i => i >= 0);
+  return rec.length ? rec : [((cover % 4) + 4) % 4];
+}
+
 const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const pc = n => SEMI[n[0]] + (n[1] === '#' ? 1 : n[1] === 'b' ? -1 : 0);
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -235,12 +251,12 @@ function compile(tr) {
 }
 
 const compiled = TRACKS.map(() => null);
-const getCompiled = i => compiled[i] || (compiled[i] = compile(TRACKS[i]));
+const getCompiled = i => compiled[i] || (compiled[i] = TRACKS[i].src ? { events: [], dur: TRACKS[i].dur } : compile(TRACKS[i]));
 
 // ---------------------------------------------------------------- sequencer -------
 
 const LOOKAHEAD = 0.25;
-const M = { index: 0, playing: false, pos: 0, loopStart: 0, ptr: 0, timer: 0, session: null };
+const M = { index: 0, playing: false, pos: 0, loopStart: 0, ptr: 0, timer: 0, session: null, loading: false };
 
 function startSession(tr) {
   const out = ctx.createGain();
@@ -295,9 +311,58 @@ function tick() {
   }
 }
 
+// ---------------------------------------------------------------- recorded tracks -
+
+const buffers = new Map();       // src -> Promise<AudioBuffer>; a failed load is forgotten so it can be retried
+function loadBuffer(src) {
+  if (!buffers.has(src)) {
+    const p = fetch(src)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); })
+      .then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)));
+    p.catch(() => buffers.delete(src));
+    buffers.set(src, p);
+  }
+  return buffers.get(src);
+}
+
+function nextOnAlbum(i) {
+  const al = albumTracks(TRACKS[i].cover);
+  return al[(al.indexOf(i) + 1) % al.length];
+}
+
+function beginFile(offset) {
+  const tr = TRACKS[M.index];
+  const out = ctx.createGain();
+  out.connect(musicGain);
+  const session = M.session = { out, nodes: new Set() };
+  M.playing = true; M.loading = true; M.pos = offset;
+  loadBuffer(tr.src).then(buf => {
+    if (M.session !== session) return;                       // stopped or changed while loading
+    const node = ctx.createBufferSource();
+    node.buffer = buf;
+    node.connect(out);
+    const t0 = ctx.currentTime + 0.03, off = Math.min(offset, Math.max(0, buf.duration - 0.05));
+    node.start(t0, off);
+    M.loopStart = t0 - off; M.loading = false;
+    session.nodes.add(node);
+    node.addEventListener('ended', () => {
+      session.nodes.delete(node);
+      if (M.session !== session || !M.playing) return;        // stopped by hand
+      const n = nextOnAlbum(M.index);
+      M.index = n; M.pos = 0;
+      endSession(); begin(0); notify();
+    });
+  }).catch(() => {
+    if (M.session !== session) return;
+    halt(); M.pos = 0; notify();
+  });
+}
+
 function begin(offset) {
   endSession();
   clearInterval(M.timer);
+  M.loading = false;
+  if (TRACKS[M.index].src) { beginFile(offset); return; }
   const tr = getCompiled(M.index);
   M.session = startSession(TRACKS[M.index]);
   M.loopStart = ctx.currentTime + 0.06 - offset;
@@ -313,18 +378,21 @@ function halt() {
   M.timer = 0;
   endSession();
   M.playing = false;
+  M.loading = false;
 }
 
 const notify = () => events.emit('change', { playing: M.playing, index: M.index });
 
 export const music = {
-  tracks: TRACKS.map(t => ({ title: t.title, file: t.file })),
+  tracks: TRACKS.map(t => ({ title: t.title, file: t.file, recorded: !!t.src })),
+  albumTracks,
   get index() { return M.index; },
   duration(i = M.index) { return getCompiled(i).dur; },
   isPlaying: () => M.playing,
   position() {
-    if (!M.playing || !ctx) return M.pos;
+    if (!M.playing || !ctx || M.loading) return M.pos;
     const d = getCompiled(M.index).dur, t = ctx.currentTime - M.loopStart;
+    if (TRACKS[M.index].src) return clamp(t, 0, d);
     return t <= 0 ? 0 : t % d;      // t < 0 while the context is still suspended
   },
   /** play() resumes/starts the current track; play(i) starts track i from the top. */
@@ -412,6 +480,8 @@ const hostAudio = {
   get analyser() { ensure(); return analyser; },
   get trackIndex() { return M.index; },
   tracks: music.tracks,
+  /** CD cover index (meta.cds.covers) -> the track indices on that disc. */
+  albumTracks,
   onChange: cb => events.on('change', cb),
   unlock,
 };

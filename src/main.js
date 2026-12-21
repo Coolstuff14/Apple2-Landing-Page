@@ -41,6 +41,7 @@ async function boot() {
   // small JSON files are therefore always revalidated, and every other asset URL carries a fingerprint of them.
   const [metaTxt, lmTxt] = await Promise.all(['meta.json', 'lightmaps.json'].map((f) => fetch(ASSETS + f, { cache: 'no-cache' }).then((r) => r.text())));
   const meta = JSON.parse(metaTxt), lmInfo = JSON.parse(lmTxt);
+  if (meta.cdrack?.covers && meta.cds) meta.cds.covers = meta.cdrack.covers;     // the CD rack adds the recorded albums (covers 4..)
   let fp = 2166136261;
   for (const t of [metaTxt, lmTxt]) for (let i = 0; i < t.length; i++) fp = Math.imul(fp ^ t.charCodeAt(i), 16777619);
   const BAKE = (fp >>> 0).toString(36);
@@ -727,9 +728,11 @@ async function boot() {
     ejectCd(() => {
       media.cd = i; media.cdHome = from || cdHome;
       fly('cd', cdProxy(), media.cdHome, 0, true, () => {
+        // each cover is an album: its tracks come from the OS audio engine (covers 0-3 = one synthesized tune each)
         const name = meta.cds.covers[i], n = osAudio?.tracks?.length || 4;
-        os?.mountDisk?.('D:', { label: name, files: [{ name: 'TRACK01.MID', track: i % n }] });
-        if (pcState() === 'on') os.open('player', { track: i % n, play: true });
+        const al = osAudio?.albumTracks?.(i) || [i % n];
+        os?.mountDisk?.('D:', { label: name, files: al.map((k, j) => ({ name: osAudio?.tracks?.[k]?.recorded ? osAudio.tracks[k].file : `TRACK0${j + 1}.MID`, track: k })) });
+        if (pcState() === 'on') os.open('player', { track: al[0], play: true });
         ptr.dirty = true;
       });
     });

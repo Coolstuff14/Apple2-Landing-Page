@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Willowbrook — English Transferware Farm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="porcelain-frame">
+    <!-- Decorative ceramic rim -->
+    <div class="rim-border"></div>
+
+    <!-- Main game canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top-Left Almanac Plaque -->
+    <header id="hud-top-left" class="engraved-panel">
+      <div class="plaque-title">Willowbrook Croft <span id="hud-rank" style="font-size:13px;font-style:italic;font-weight:500;">&middot; Cottager</span></div>
+      <div class="plaque-stats">
+        <span id="hud-day">Day 1 &middot; Spring</span>
+        <span class="dot-sep">&bull;</span>
+        <span id="hud-time">Morning</span>
+        <span class="dot-sep">&bull;</span>
+        <span id="hud-weather">Fair &amp; Mild</span>
+      </div>
+      <div class="plaque-meters">
+        <div class="meter-item" title="Purse (Shillings)">
+          <span class="meter-label">Purse:</span>
+          <strong id="hud-coins">25s</strong>
+        </div>
+        <div class="meter-item" title="Watering Can">
+          <span class="meter-label">Can:</span>
+          <div class="engraved-bar"><div id="hud-water-fill" class="engraved-bar-fill"></div></div>
+          <span id="hud-water-text">8/8</span>
+        </div>
+        <div class="meter-item" title="Energy">
+          <span class="meter-label">Vigour:</span>
+          <div class="engraved-bar"><div id="hud-energy-fill" class="engraved-bar-fill"></div></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Top-Right Controls -->
+    <nav id="hud-top-right" class="engraved-panel">
+      <button id="btn-market" class="engraved-btn" title="Village Market & Orders (M)">Market <span id="order-badge" class="badge hidden">0</span></button>
+      <button id="btn-pantry" class="engraved-btn" title="Cottage Tea & Pantry (P)">Pantry</button>
+      <button id="btn-almanac" class="engraved-btn" title="Estate Ledger &amp; Field Guide (H)">Ledger</button>
+      <button id="btn-zoom" class="engraved-btn" title="Toggle Close-up Camera (Z)">Zoom</button>
+      <button id="btn-audio" class="engraved-btn icon-btn" title="Toggle Sound">♪ Off</button>
+    </nav>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-banner" class="engraved-panel hidden"></div>
+
+    <!-- Hover / Context Hint -->
+    <div id="context-hint" class="hidden"></div>
+
+    <!-- Bottom-Center Engraved Tool & Seed Tray -->
+    <footer id="hud-toolbar" class="engraved-panel">
+      <div id="tool-slots" class="slot-row"></div>
+      <div class="toolbar-divider"></div>
+      <div id="seed-slots" class="slot-row"></div>
+      <div class="toolbar-divider"></div>
+      <button id="btn-sleep" class="engraved-btn sleep-btn" title="Rest at Cottage &amp; Advance to Next Morning (R)">
+        Rest Till Dawn
+      </button>
+    </footer>
+
+    <!-- Modal Overlay -->
+    <div id="modal-backdrop" class="hidden">
+      <div id="modal-card" class="engraved-panel modal-card">
+        <div class="modal-header">
+          <h2 id="modal-title">Village Market</h2>
+          <button id="modal-close" class="engraved-btn small-btn">&times;</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

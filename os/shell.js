@@ -6,8 +6,8 @@ import { icon, iconSvg } from './icons.js';
 import { TASKBAR_H, SCREEN_H } from './wm.js';
 import * as audio from './audio.js';
 
-const DESKTOP_APPS = ['explorer', 'terminal', 'notepad', 'paint', 'player', 'room'];
-const PROGRAM_APPS = ['terminal', 'explorer', 'notepad', 'paint', 'player', 'welcome', 'about'];      // games are not installed: they run from their floppies
+const DESKTOP_APPS = ['explorer', 'terminal', 'notepad', 'paint', 'player', 'farm', 'room'];
+const PROGRAM_APPS = ['terminal', 'explorer', 'notepad', 'paint', 'player', 'farm', 'welcome', 'about'];      // games are not installed: they run from their floppies
 
 export function formatClock(d) {
   const hrs = d.getHours(), m = d.getMinutes();

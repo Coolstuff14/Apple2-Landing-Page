@@ -3,6 +3,7 @@
 // All sample contents are flavour text or clearly marked placeholders.
 
 import { store, emitter } from './dom.js';
+import { ALBUMS } from './albums.js';
 
 const KEY = 'summit98.files.v1';
 const SAVE_DIR = ['C:', 'My Documents'];
@@ -42,6 +43,7 @@ function buildTree() {
           snd('Powder Day.mid', 1),
           snd('Lava Lamp Lounge.mid', 2),
           snd('Dial-Up Dreams.mid', 3),
+          ...ALBUMS.flatMap(al => al.tracks).map((t, i) => snd(t.file, 4 + i)),
         ]),
       ],
     },

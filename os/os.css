@@ -407,3 +407,7 @@
 .os98 .os-display-screen { display: block; width: 128px; height: 96px; border: 2px solid; border-color: #404040 #fff #fff #404040; image-rendering: pixelated; }
 .os98 .os-display .os-list { height: 96px; }
 .os98 .os-display-wait { display: flex; align-items: center; gap: 8px; }
+
+/* Willowbrook (apps/farm.js): the game page at 1.5x, shrunk to the window */
+.os98 .os-farm { flex: 1; position: relative; overflow: hidden; background: #f6f1e5; }
+.os98 .os-farm-frame { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #f6f1e5; }
