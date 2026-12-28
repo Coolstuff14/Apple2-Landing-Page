@@ -4,42 +4,42 @@
    "layers": {
     "sun": {
      "file": "lm/A_sun.webp",
-     "range": 1.4869790077209473,
+     "range": 1.4923970699310303,
      "size": 2048,
      "light": "sun"
     },
     "sky": {
      "file": "lm/A_sky.webp",
-     "range": 0.41037794947624207,
+     "range": 0.4087410569190979,
      "size": 1024,
      "light": "sky"
     },
     "poollight": {
      "file": "lm/A_poollight.webp",
-     "range": 0.6637403964996338,
+     "range": 0.6525235772132874,
      "size": 1024,
      "light": "poollight"
     },
     "porch": {
      "file": "lm/A_porch.webp",
-     "range": 5.680799961090088,
+     "range": 5.836635589599609,
      "size": 1024,
      "light": "porch"
     },
     "string": {
      "file": "lm/A_string.webp",
-     "range": 1.864564299583435,
+     "range": 1.8428668975830078,
      "size": 1024,
      "light": "string"
     },
     "house": {
      "file": "lm/A_house.webp",
-     "range": 3.375991106033325,
+     "range": 3.3645455837249756,
      "size": 1024,
      "light": "house"
     }
    },
-   "coverage": 0.4486508369445801,
+   "coverage": 0.45092034339904785,
    "chroma": {
     "file": "lm/A_chroma.webp",
     "tile": 512,
@@ -59,19 +59,19 @@
    "layers": {
     "sun": {
      "file": "lm/B_sun.webp",
-     "range": 1.651708722114563,
+     "range": 1.6512641906738281,
      "size": 2048,
      "light": "sun"
     },
     "sky": {
      "file": "lm/B_sky.webp",
-     "range": 0.3736496865749359,
+     "range": 0.3722170293331146,
      "size": 1024,
      "light": "sky"
     },
     "poollight": {
      "file": "lm/B_poollight.webp",
-     "range": 2.1924080848693848,
+     "range": 2.183872938156128,
      "size": 1024,
      "light": "poollight"
     },
@@ -83,18 +83,18 @@
     },
     "string": {
      "file": "lm/B_string.webp",
-     "range": 1.3432420492172241,
+     "range": 1.7692886590957642,
      "size": 1024,
      "light": "string"
     },
     "house": {
      "file": "lm/B_house.webp",
-     "range": 3.5077998638153076,
+     "range": 3.473498582839966,
      "size": 1024,
      "light": "house"
     }
    },
-   "coverage": 0.3992190361022949,
+   "coverage": 0.4010913372039795,
    "chroma": {
     "file": "lm/B_chroma.webp",
     "tile": 512,
@@ -114,37 +114,37 @@
    "layers": {
     "sun": {
      "file": "lm/E_sun.webp",
-     "range": 1.4323519468307495,
+     "range": 1.4323594570159912,
      "size": 2048,
      "light": "sun"
     },
     "sky": {
      "file": "lm/E_sky.webp",
-     "range": 0.35513773560523987,
+     "range": 0.3551435172557831,
      "size": 1024,
      "light": "sky"
     },
     "poollight": {
      "file": "lm/E_poollight.webp",
-     "range": 3.186302423477173,
+     "range": 3.18629789352417,
      "size": 1024,
      "light": "poollight"
     },
     "porch": {
      "file": "lm/E_porch.webp",
-     "range": 0.04222659766674042,
+     "range": 0.04223841056227684,
      "size": 1024,
      "light": "porch"
     },
     "string": {
      "file": "lm/E_string.webp",
-     "range": 0.06658854335546494,
+     "range": 0.06660056114196777,
      "size": 1024,
      "light": "string"
     },
     "house": {
      "file": "lm/E_house.webp",
-     "range": 0.1739273965358734,
+     "range": 0.1506655216217041,
      "size": 1024,
      "light": "house"
     }
@@ -189,7 +189,7 @@
     "env/poollight_1.webp",
     "env/poollight_2.webp"
    ],
-   "range": 2.8370375633239746
+   "range": 2.8373160362243652
   },
   "porch": {
    "files": [
@@ -197,7 +197,7 @@
     "env/porch_1.webp",
     "env/porch_2.webp"
    ],
-   "range": 4.7176289558410645
+   "range": 4.716515064239502
   },
   "string": {
    "files": [
@@ -205,7 +205,7 @@
     "env/string_1.webp",
     "env/string_2.webp"
    ],
-   "range": 0.544502317905426
+   "range": 0.5447121262550354
   },
   "house": {
    "files": [
@@ -213,7 +213,7 @@
     "env/house_1.webp",
     "env/house_2.webp"
    ],
-   "range": 1.1435546875
+   "range": 1.14453125
   }
  },
  "layers": [

@@ -9,9 +9,13 @@
 //   exposure   the eye adapts: with the lamps off and the daylight gone the television's glow lights the room.
 //   shades     the two fabric lamp shades glow with their lamp and are plain cloth when it is off; the VCR blinks 12:00;
 //              the answering machine blinks its one message. All ambient: none of it reports `busy`.
-//   features   the model railway (portable, features/train.js); the television, its remote, the couch seats and the
-//              game console (features/living_tv.js); board games on the coffee table (features/living_board.js);
-//              the radio-controlled helicopter and car (features/living_rc.js).
+//   kitchen    the front door stands open: beyond it a stub of the kitchen (its own light layer, `kitchen`, always on). The
+//              doorway is item `doorway_kitchen`, meta.doors (features/doors.js walks you through); meta.rc.portals lets the
+//              RC toys go through it.
+//   features   the model railway (portable, features/train.js; one tunnel, to the bedroom); walking through doors
+//              (features/doors.js); the television, its remote, the couch seats and the game console (features/living_tv.js);
+//              board games on the coffee table (features/living_board.js); the radio-controlled helicopter and car
+//              (features/living_rc.js).
 // Query:       ?tod=0..2 start at that time of day · the kit's own (?still ?cam= ?lamp=0 ...).
 import tvFeature from '../features/living_tv.js';
 import boardFeature from '../features/living_board.js';
@@ -53,7 +57,8 @@ export default {
     rug: hover('Braided rug', 'Wool, oval, older than the house rules about shoes.'),
     window: win('Window', 'Six over six. The neighbours have their lights on.'), window_side: win('Side window', 'The low sun comes in here.'),
     curtains: hover('Curtains'), curtains_side: hover('Curtains'), outside: { ...win('Outside', 'Late October.'), nohl: true },
-    heater: hover('Baseboard heater', 'Ticks when it comes on.'), door: hover('Door', 'To the hall.'), thermostat: hover('Thermostat', 'Set to 68. Do not touch.'),
+    heater: hover('Baseboard heater', 'Ticks when it comes on.'), door: hover('Door', 'Propped open, so the kitchen hears the television.'),
+    doorway_kitchen: { label: 'Doorway to the kitchen', mode: 'instant', verb: 'Click to go into the kitchen', text: 'Linoleum, the fridge, the light left on.' }, thermostat: hover('Thermostat', 'Set to 68. Do not touch.'),
     clock: hover('Clock', 'Twenty past five.'),
     picture_lighthouse: hover('Lighthouse', 'A print of the point at sunset.'), picture_autumn: hover('Autumn hills', 'A barn, and every colour the trees have.'),
     picture_sailboats: hover('Sailboats', 'Three boats on the bay.'), picture_bridge: hover('Covered bridge', 'In the snow.'),
@@ -81,6 +86,7 @@ export default {
     table: { layers: ['table'], gain: 0.75, on: true, item: 'table_lamp', proxy: 0.20 },
     ceiling: { layers: ['ceiling'], gain: 0.55, on: false, item: ['ceiling_fan', 'light_switch'], label: 'Ceiling light', proxy: 0.40 },
     tv: { layers: ['tv'], gain: 5.0, on: 1, color: [0, 0, 0], proxy: 0.12 },          // coloured by features/living_tv.js, never switched here
+    kitchen: { layers: ['kitchen'], gain: 1.0, on: 1, proxy: 0.03 },                 // the kitchen beyond the open door: always on
   },
   fx: {
     fx_lamp_shade: { light: 'lamp', intensity: 2.2, off: 0.0 }, fx_lamp_bulb: { light: 'lamp', intensity: 14, off: 0.02 },
@@ -88,6 +94,7 @@ export default {
     fx_fan_shade0: { light: 'ceiling', intensity: 4, off: 0.07 }, fx_fan_shade1: { light: 'ceiling', intensity: 4, off: 0.07 },
     fx_fan_shade2: { light: 'ceiling', intensity: 4, off: 0.07 }, fx_fan_shade3: { light: 'ceiling', intensity: 4, off: 0.07 },
     fx_backdrop: { light: 'sky', intensity: 1.5, off: 0.03 }, fx_backdrop_side: { light: 'sky', intensity: 1.5, off: 0.03 },
+    fx_kitchen_light: { light: 'kitchen', intensity: 3.0, off: 0.05 },
   },
   exposure: 1.1,
   // The eye adapts to what is on: m is roughly the mean brightness of the room (layer means of the bake times the gains).
@@ -102,7 +109,7 @@ export default {
     const f = 1 - level.sky; tints.sky.r *= 1 - 0.45 * f; tints.sky.g *= 1 - 0.25 * f;
     for (const c of outside) c.setRGB(1 - 0.72 * f, 1 - 0.60 * f, 1 - 0.25 * f);          // the afterglow outside goes blue, then nearly black
   },
-  features: ['train', tvFeature, boardFeature, rcFeature],
+  features: ['train', 'doors', tvFeature, boardFeature, rcFeature],
 
   setup(ctx) {
     const { THREE, meta } = ctx, b2t = ctx.b2t;

@@ -1,0 +1,242 @@
+{
+ "atlases": {
+  "A": {
+   "layers": {
+    "sun": {
+     "file": "lm/A_sun.webp",
+     "range": 1.8917639255523682,
+     "size": 2048,
+     "light": "sun"
+    },
+    "sky": {
+     "file": "lm/A_sky.webp",
+     "range": 0.6291348934173584,
+     "size": 1024,
+     "light": "sky"
+    },
+    "ceiling": {
+     "file": "lm/A_ceiling.webp",
+     "range": 11.69438648223877,
+     "size": 1024,
+     "light": "ceiling"
+    },
+    "sink": {
+     "file": "lm/A_sink.webp",
+     "range": 0.4273284673690796,
+     "size": 1024,
+     "light": "sink"
+    },
+    "hood": {
+     "file": "lm/A_hood.webp",
+     "range": 0.2536497712135315,
+     "size": 1024,
+     "light": "hood"
+    },
+    "living": {
+     "file": "lm/A_living.webp",
+     "range": 8.758435249328613,
+     "size": 1024,
+     "light": "living"
+    }
+   },
+   "coverage": 0.8078668117523193,
+   "chroma": {
+    "file": "lm/A_chroma.webp",
+    "tile": 512,
+    "cols": 4,
+    "rows": 2,
+    "order": [
+     "sun",
+     "sky",
+     "ceiling",
+     "sink",
+     "hood",
+     "living"
+    ]
+   }
+  },
+  "B": {
+   "layers": {
+    "sun": {
+     "file": "lm/B_sun.webp",
+     "range": 3.2503066062927246,
+     "size": 2048,
+     "light": "sun"
+    },
+    "sky": {
+     "file": "lm/B_sky.webp",
+     "range": 0.9823603630065918,
+     "size": 1024,
+     "light": "sky"
+    },
+    "ceiling": {
+     "file": "lm/B_ceiling.webp",
+     "range": 1.7887721061706543,
+     "size": 1024,
+     "light": "ceiling"
+    },
+    "sink": {
+     "file": "lm/B_sink.webp",
+     "range": 0.948794960975647,
+     "size": 1024,
+     "light": "sink"
+    },
+    "hood": {
+     "file": "lm/B_hood.webp",
+     "range": 3.4423086643218994,
+     "size": 1024,
+     "light": "hood"
+    },
+    "living": {
+     "file": "lm/B_living.webp",
+     "range": 0.04713858291506767,
+     "size": 1024,
+     "light": "living"
+    }
+   },
+   "coverage": 0.5656769275665283,
+   "chroma": {
+    "file": "lm/B_chroma.webp",
+    "tile": 512,
+    "cols": 4,
+    "rows": 2,
+    "order": [
+     "sun",
+     "sky",
+     "ceiling",
+     "sink",
+     "hood",
+     "living"
+    ]
+   }
+  },
+  "E": {
+   "layers": {
+    "sun": {
+     "file": "lm/E_sun.webp",
+     "range": 3.2777016162872314,
+     "size": 2048,
+     "light": "sun"
+    },
+    "sky": {
+     "file": "lm/E_sky.webp",
+     "range": 1.0005881786346436,
+     "size": 1024,
+     "light": "sky"
+    },
+    "ceiling": {
+     "file": "lm/E_ceiling.webp",
+     "range": 2.08486270904541,
+     "size": 1024,
+     "light": "ceiling"
+    },
+    "sink": {
+     "file": "lm/E_sink.webp",
+     "range": 3.3122923374176025,
+     "size": 1024,
+     "light": "sink"
+    },
+    "hood": {
+     "file": "lm/E_hood.webp",
+     "range": 28.00676155090332,
+     "size": 1024,
+     "light": "hood"
+    },
+    "living": {
+     "file": "lm/E_living.webp",
+     "range": 0.2842875123023987,
+     "size": 1024,
+     "light": "living"
+    }
+   },
+   "coverage": 0.5676100254058838,
+   "chroma": {
+    "file": "lm/E_chroma.webp",
+    "tile": 512,
+    "cols": 4,
+    "rows": 2,
+    "order": [
+     "sun",
+     "sky",
+     "ceiling",
+     "sink",
+     "hood",
+     "living"
+    ]
+   }
+  }
+ },
+ "env": {
+  "sun": {
+   "files": [
+    "env/sun_0.webp",
+    "env/sun_1.webp",
+    "env/sun_2.webp"
+   ],
+   "range": 2.3166847229003906
+  },
+  "sky": {
+   "files": [
+    "env/sky_0.webp",
+    "env/sky_1.webp",
+    "env/sky_2.webp"
+   ],
+   "range": 1.71484375
+  },
+  "ceiling": {
+   "files": [
+    "env/ceiling_0.webp",
+    "env/ceiling_1.webp",
+    "env/ceiling_2.webp"
+   ],
+   "range": 19.424102783203125
+  },
+  "sink": {
+   "files": [
+    "env/sink_0.webp",
+    "env/sink_1.webp",
+    "env/sink_2.webp"
+   ],
+   "range": 1.992324948310852
+  },
+  "hood": {
+   "files": [
+    "env/hood_0.webp",
+    "env/hood_1.webp",
+    "env/hood_2.webp"
+   ],
+   "range": 6.777336597442627
+  },
+  "living": {
+   "files": [
+    "env/living_0.webp",
+    "env/living_1.webp",
+    "env/living_2.webp"
+   ],
+   "range": 0.59521484375
+  }
+ },
+ "layers": [
+  "sun",
+  "sky",
+  "ceiling",
+  "sink",
+  "hood",
+  "living"
+ ],
+ "lights": {
+  "sun": "sun",
+  "sky": "sky",
+  "ceiling": "ceiling",
+  "sink": "sink",
+  "hood": "hood",
+  "living": "living"
+ },
+ "env_levels": [
+  1024,
+  256,
+  64
+ ],
+ "encoding": "yc",
+ "env_encoding": "cbrt"
+}

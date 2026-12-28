@@ -11,10 +11,13 @@
 //              a mode with the chase camera. W A S D / arrows / mouse / touch drive, Space = boost, M = sound, Esc = back.
 //   time       click the sky: late afternoon -> golden hour -> dusk -> night (moonlight) -> ... The sun and sky layers are
 //              re-tinted, the dome and the tree line follow, and the lamps come on at dusk. Every lamp is also clickable.
-//   train      the portable feature (features/train.js): garden railway round the pool, tunnel to the living room.
+//   house      the sliding door is the door to the kitchen (meta.doors, features/doors.js walks you through). The kitchen's sink
+//              window has its lower sash raised, with a dim stub of the kitchen behind it (lit by the `house` layer); the RC
+//              helicopter flies in and out through it (meta.rc_toys, features/living_rc.js). The train no longer comes out here.
 // Query:       ?tod=0..3 start at that time of day · the kit's own (?still ?cam= ?sun= ...).
 import { ENV_GLSL } from '../materials.js';
 import { createVehicle, createRcInput, createRcAudio, rcFromBlender } from '../kits/rc.js';
+import rcFeature from '../features/living_rc.js';
 
 const hover = (label, text = '') => ({ label, text, mode: 'hover' });
 const lerp = (a, b, f) => a + (b - a) * f;
@@ -164,10 +167,11 @@ export default {
     beyond: { ...hover('Next door', 'The neighbours\' lawn. Theirs has no pool.'), nohl: true },
     roof: hover('Roof', 'Asphalt shingles, redone in \'94.'),
     house: hover('The house', 'Yellow clapboard, two storeys. The bedroom with the computer is upstairs.'),
-    foundation: hover('Foundation', 'Poured concrete. The railway goes through it.'),
-    windows: { label: 'Windows', mode: 'instant', verb: 'Click to switch the lights inside', text: 'The kitchen, and the bedrooms above.' },
+    foundation: hover('Foundation', 'Poured concrete.'),
+    windows: { label: 'Windows', mode: 'instant', verb: 'Click to switch the lights inside', text: 'The kitchen, propped open over the sink, and the bedrooms above.' },
+    kitchen: { label: 'Kitchen', mode: 'instant', verb: 'Click to switch the lights inside', text: 'Through the open window: the sink, and supper on the stove.' },
     shutters: hover('Shutters', 'Dark green, and purely for show: they do not close.'),
-    sliding_door: { label: 'Sliding door', mode: 'instant', verb: 'Click to switch the lights inside', text: 'To the living room. Mind the track.' },
+    sliding_door: { label: 'Sliding door to the kitchen', mode: 'instant', verb: 'Click to go into the kitchen', text: 'Mind the track.' },
     doorstep: hover('Step', 'Concrete, and hot under bare feet by noon.'),
     porch_lamp: { label: 'Porch lamp', mode: 'instant', verb: 'Click to switch' },
     gate: hover('Gate', 'To the driveway. The latch sticks.'),
@@ -215,7 +219,7 @@ export default {
     poollight: { layers: ['poollight'], gain: 1.0, on: false, item: 'pool_light', proxy: 0.25 },
     porch: { layers: ['porch'], gain: 1.0, on: false, item: 'porch_lamp', proxy: 0.05 },
     string: { layers: ['string'], gain: 1.4, on: false, item: 'string_lights', proxy: 0.15 },
-    house: { layers: ['house'], gain: 1.0, on: false, item: ['sliding_door', 'windows'], label: 'Lights inside', proxy: 0.05 },
+    house: { layers: ['house'], gain: 1.0, on: false, item: ['windows', 'kitchen'], label: 'Lights inside', proxy: 0.05 },
   },
   fx: {
     fx_poollight: { light: 'poollight', intensity: 9, off: 0.035 },
@@ -223,6 +227,7 @@ export default {
     fx_string_bulbs: { light: 'string', intensity: 10, off: 0.04 },
     fx_house_glow: { light: 'house', intensity: 0.85, off: 0.0 },
     fx_house_glow_win: { light: 'house', intensity: 0.85, off: 0.0 },
+    fx_kitchen_light: { light: 'house', intensity: 3.0, off: 0.04 },
   },
   exposure: 1.0,
   autoExposure: () => NOW.exp,
@@ -232,18 +237,13 @@ export default {
     tints.sky.setRGB(NOW.sky[0], NOW.sky[1], NOW.sky[2]).multiplyScalar(NOW.skyG * level.sky);
     if (afterTint) afterTint(tints, level);
   },
-  features: ['train'],
+  features: ['doors', rcFeature],
 
   setup(ctx) {
     const { THREE, meta, scene, camera } = ctx, P = meta.pool, b2t = ctx.b2t;
     const WATER_Y = P.water;
     const quiet = ctx.still ? 0 : (ctx.reduceMotion ? 0.3 : 1);          // ?still freezes the water; reduced motion slows it
     const T = { wet: 0, bob: 0, composites: 0 };
-
-    // the railway's own words for this room (the train feature's texts are written for a shelf indoors)
-    for (const [k, label, text] of [['train_track', 'Garden railway', 'O-gauge track on ballast, once round the pool.'], ['train_portal', 'Tunnel', 'Through the foundation, to the living room.']]) {
-      const it = ctx.items.get(k); if (it) { it.label = label; it.text = text; }
-    }
 
     // ------------------------------------------------------------ sky dome and tree line
     const sky = ctx.fx.fx_sky, trees = ctx.fx.fx_trees, S = meta.sky;

@@ -4,42 +4,48 @@
    "layers": {
     "sun": {
      "file": "lm/A_sun.webp",
-     "range": 3.837681770324707,
+     "range": 3.8302440643310547,
      "size": 2048,
      "light": "sun"
     },
     "sky": {
      "file": "lm/A_sky.webp",
-     "range": 0.27092841267585754,
+     "range": 0.8982417583465576,
      "size": 1024,
      "light": "sky"
     },
     "lamp": {
      "file": "lm/A_lamp.webp",
-     "range": 12.574040412902832,
+     "range": 12.490525245666504,
      "size": 1024,
      "light": "lamp"
     },
     "table": {
      "file": "lm/A_table.webp",
-     "range": 1.538434386253357,
+     "range": 1.532136082649231,
      "size": 1024,
      "light": "table"
     },
     "ceiling": {
      "file": "lm/A_ceiling.webp",
-     "range": 6.7205047607421875,
+     "range": 6.615357398986816,
      "size": 1024,
      "light": "ceiling"
     },
     "tv": {
      "file": "lm/A_tv.webp",
-     "range": 0.6405017971992493,
+     "range": 0.6385027766227722,
      "size": 1024,
      "light": "tv"
+    },
+    "kitchen": {
+     "file": "lm/A_kitchen.webp",
+     "range": 5.413669109344482,
+     "size": 1024,
+     "light": "kitchen"
     }
    },
-   "coverage": 0.8237888813018799,
+   "coverage": 0.8028683662414551,
    "chroma": {
     "file": "lm/A_chroma.webp",
     "tile": 512,
@@ -51,7 +57,8 @@
      "lamp",
      "table",
      "ceiling",
-     "tv"
+     "tv",
+     "kitchen"
     ]
    }
   },
@@ -59,19 +66,19 @@
    "layers": {
     "sun": {
      "file": "lm/B_sun.webp",
-     "range": 3.2893145084381104,
+     "range": 3.2631638050079346,
      "size": 2048,
      "light": "sun"
     },
     "sky": {
      "file": "lm/B_sky.webp",
-     "range": 0.8896399736404419,
+     "range": 0.8906732201576233,
      "size": 1024,
      "light": "sky"
     },
     "lamp": {
      "file": "lm/B_lamp.webp",
-     "range": 15.240396499633789,
+     "range": 15.302647590637207,
      "size": 1024,
      "light": "lamp"
     },
@@ -89,12 +96,18 @@
     },
     "tv": {
      "file": "lm/B_tv.webp",
-     "range": 0.8780473470687866,
+     "range": 0.8845337629318237,
      "size": 1024,
      "light": "tv"
+    },
+    "kitchen": {
+     "file": "lm/B_kitchen.webp",
+     "range": 2.6819095611572266,
+     "size": 1024,
+     "light": "kitchen"
     }
    },
-   "coverage": 0.510770320892334,
+   "coverage": 0.5163075923919678,
    "chroma": {
     "file": "lm/B_chroma.webp",
     "tile": 512,
@@ -106,7 +119,8 @@
      "lamp",
      "table",
      "ceiling",
-     "tv"
+     "tv",
+     "kitchen"
     ]
    }
   },
@@ -114,42 +128,48 @@
    "layers": {
     "sun": {
      "file": "lm/E_sun.webp",
-     "range": 4.0635786056518555,
+     "range": 4.061240196228027,
      "size": 2048,
      "light": "sun"
     },
     "sky": {
      "file": "lm/E_sky.webp",
-     "range": 0.9004266262054443,
+     "range": 0.9004289507865906,
      "size": 1024,
      "light": "sky"
     },
     "lamp": {
      "file": "lm/E_lamp.webp",
-     "range": 4.358395099639893,
+     "range": 4.2986249923706055,
      "size": 1024,
      "light": "lamp"
     },
     "table": {
      "file": "lm/E_table.webp",
-     "range": 10.091794967651367,
+     "range": 10.065597534179688,
      "size": 1024,
      "light": "table"
     },
     "ceiling": {
      "file": "lm/E_ceiling.webp",
-     "range": 26.256641387939453,
+     "range": 25.786523818969727,
      "size": 1024,
      "light": "ceiling"
     },
     "tv": {
      "file": "lm/E_tv.webp",
-     "range": 1.0977972745895386,
+     "range": 1.1126803159713745,
      "size": 1024,
      "light": "tv"
+    },
+    "kitchen": {
+     "file": "lm/E_kitchen.webp",
+     "range": 6.227331638336182,
+     "size": 1024,
+     "light": "kitchen"
     }
    },
-   "coverage": 0.6370153427124023,
+   "coverage": 0.6233582496643066,
    "chroma": {
     "file": "lm/E_chroma.webp",
     "tile": 512,
@@ -161,7 +181,8 @@
      "lamp",
      "table",
      "ceiling",
-     "tv"
+     "tv",
+     "kitchen"
     ]
    }
   }
@@ -181,7 +202,7 @@
     "env/sky_1.webp",
     "env/sky_2.webp"
    ],
-   "range": 2.826171875
+   "range": 2.81640625
   },
   "lamp": {
    "files": [
@@ -189,7 +210,7 @@
     "env/lamp_1.webp",
     "env/lamp_2.webp"
    ],
-   "range": 10.3828125
+   "range": 10.376113891601562
   },
   "table": {
    "files": [
@@ -197,7 +218,7 @@
     "env/table_1.webp",
     "env/table_2.webp"
    ],
-   "range": 10.30688762664795
+   "range": 10.303544998168945
   },
   "ceiling": {
    "files": [
@@ -214,6 +235,14 @@
     "env/tv_2.webp"
    ],
    "range": 1.646484375
+  },
+  "kitchen": {
+   "files": [
+    "env/kitchen_0.webp",
+    "env/kitchen_1.webp",
+    "env/kitchen_2.webp"
+   ],
+   "range": 2.1880569458007812
   }
  },
  "layers": [
@@ -222,7 +251,8 @@
   "lamp",
   "table",
   "ceiling",
-  "tv"
+  "tv",
+  "kitchen"
  ],
  "lights": {
   "sun": "sun",
@@ -230,7 +260,8 @@
   "lamp": "lamp",
   "table": "table",
   "ceiling": "ceiling",
-  "tv": "tv"
+  "tv": "tv",
+  "kitchen": "kitchen"
  },
  "env_levels": [
   1024,
